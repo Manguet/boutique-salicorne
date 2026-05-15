@@ -1,0 +1,47 @@
+:root {
+  /* Couleurs */
+  --rouge:  #E63B1E;
+  --rouge2: #C22D12;
+  --blanc:  #FFFFFF;
+  --fond:   #F7F7F5;
+  --encre:  #0A0A0A;
+  --encre2: #2A2822;
+  --gris1:  #F0F0EE;
+  --gris2:  #DEDEDD;
+  --gris3:  #9A9A96;
+  --vert:   #1E4A32;
+
+  /* Typographie */
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Transitions */
+  --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Bordures */
+  --border:       2px solid var(--encre);
+  --border-light: 1px solid var(--gris2);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  /* Ombres brutalist */
+  --shadow-sm:        2px 2px 0 var(--encre);
+  --shadow-brutalist: 4px 4px 0 var(--encre);
+  --shadow-lg:        8px 8px 0 var(--encre);
+  --shadow-rouge:     4px 4px 0 var(--rouge);
+
+  /* Espacements */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  /* Conteneur */
+  --container:    1200px;
+  --container-sm: 800px;
+}
