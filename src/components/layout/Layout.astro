@@ -3,6 +3,7 @@ import Nav from './Nav.astro';
 import Footer from './Footer.astro';
 import Topbar from './Topbar.astro';
 import DemoBanner from './DemoBanner.astro';
+import Chatbot from '../ui/Chatbot.astro';
 import '../../styles/global.css';
 
 interface Props {
@@ -28,6 +29,7 @@ const { title = 'Boutique Salicorne', description = 'Créations artisanales · R
     <slot />
   </main>
   <Footer />
+  <Chatbot />
   <DemoBanner />
 
   <script is:inline>

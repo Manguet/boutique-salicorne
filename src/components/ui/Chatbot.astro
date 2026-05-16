@@ -1,0 +1,281 @@
+---
+---
+<!-- Bouton flottant -->
+<button class="chat-trigger" id="chat-trigger" aria-label="Ouvrir le chat">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <span class="chat-dot"></span>
+</button>
+
+<!-- Popup chat -->
+<div class="chat-popup" id="chat-popup" style="display:none" role="dialog" aria-label="Chat Salicorne">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <span class="chat-header-logo">SALICORNE</span>
+      <span class="chat-header-status">
+        <span class="chat-status-dot"></span> En ligne
+      </span>
+    </div>
+    <button class="chat-close" id="chat-close" aria-label="Fermer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-choices" id="chat-choices"></div>
+  <div class="chat-input-wrap" id="chat-input-wrap" style="display:none">
+    <input type="text" id="chat-input" class="chat-input" placeholder="Votre réponse...">
+    <button id="chat-send" class="chat-send">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+.chat-trigger {
+  position: fixed; bottom: 52px; right: 24px; z-index: 500;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--encre); color: var(--blanc);
+  border: var(--border); box-shadow: var(--shadow-brutalist);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s var(--ease);
+}
+.chat-trigger:hover { background: var(--rouge); box-shadow: var(--shadow-rouge); transform: translate(-2px,-2px); }
+.chat-dot {
+  position: absolute; top: 4px; right: 4px;
+  width: 10px; height: 10px; background: var(--vert);
+  border-radius: 50%; border: 2px solid var(--fond);
+}
+.chat-popup {
+  position: fixed; bottom: 116px; right: 24px; z-index: 500;
+  width: 320px; height: 480px;
+  background: var(--fond); border: var(--border);
+  box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column;
+}
+.chat-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: var(--space-md); background: var(--encre); color: var(--blanc);
+}
+.chat-header-logo { font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; }
+.chat-header-status { font-size: 0.72rem; color: var(--gris3); display: flex; align-items: center; gap: 4px; }
+.chat-status-dot { width: 6px; height: 6px; background: var(--vert); border-radius: 50%; }
+.chat-close { background: none; border: none; color: var(--gris3); cursor: pointer; }
+.chat-messages { flex: 1; overflow-y: auto; padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
+.chat-msg { max-width: 85%; padding: 8px 12px; font-size: 0.82rem; line-height: 1.5; }
+.chat-msg-bot { background: var(--gris1); border: var(--border-light); align-self: flex-start; }
+.chat-msg-user { background: var(--encre); color: var(--blanc); align-self: flex-end; }
+.chat-msg-typing { display: flex; gap: 4px; align-items: center; padding: 12px; background: var(--gris1); border: var(--border-light); align-self: flex-start; }
+.chat-msg-typing span { width: 6px; height: 6px; background: var(--gris3); border-radius: 50%; animation: typing-bounce 0.8s infinite; }
+.chat-msg-typing span:nth-child(2) { animation-delay: 0.15s; }
+.chat-msg-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-bounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+.chat-choices { padding: var(--space-sm) var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); border-top: var(--border-light); }
+.chat-choice-btn {
+  padding: 8px 12px; border: var(--border-light); background: var(--blanc);
+  font-family: var(--font-body); font-size: 0.8rem; cursor: pointer; text-align: left;
+  transition: all 0.12s; color: var(--encre);
+}
+.chat-choice-btn:hover { border-color: var(--encre); background: var(--gris1); }
+.chat-choice-back { color: var(--gris3); font-size: 0.75rem; border-style: dashed; }
+.chat-input-wrap { display: flex; border-top: var(--border); }
+.chat-input { flex: 1; padding: 10px var(--space-md); border: none; background: var(--blanc); font-family: var(--font-body); font-size: 0.82rem; outline: none; }
+.chat-send { padding: 10px 14px; background: var(--encre); color: var(--blanc); border: none; cursor: pointer; transition: background 0.15s; }
+.chat-send:hover { background: var(--rouge); }
+@media (max-width: 480px) {
+  .chat-popup { right: 0; left: 0; bottom: 60px; width: 100%; height: 70vh; }
+}
+</style>
+
+<script is:inline>
+(function() {
+  var PRICE_FMT = function(n) { return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n); };
+
+  // Arbre de conversation
+  var TREE = {
+    root: {
+      bot: "Bonjour ! Je suis l'assistante de l'atelier Salicorne. Comment puis-je vous aider ?",
+      choices: [
+        { label: "Suivre ma commande", next: 'tracking_ask' },
+        { label: "Conseil produit", next: 'conseil_cat' },
+        { label: "Livraison & retours", next: 'livraison' },
+        { label: "Visiter l'atelier", next: 'atelier' },
+        { label: "Parler à quelqu'un", next: 'parler_ask' },
+      ]
+    },
+    tracking_ask: {
+      bot: "Indiquez votre numéro de commande (format SAL-XXXXXX) :",
+      input: true,
+      inputHandler: function(val) {
+        val = val.trim().toUpperCase();
+        if (/^SAL-\d{6}$/.test(val)) {
+          var n = parseInt(val.replace('SAL-',''), 10);
+          var status = n % 2 === 0
+            ? "Votre commande " + val + " est <strong>en cours de préparation</strong>. Expédition prévue sous 48h."
+            : "Votre commande " + val + " a été <strong>expédiée</strong>. Suivi disponible sous 24h sur votre email.";
+          return { bot: status, choices: [{ label: "Menu principal", next: 'root' }] };
+        } else {
+          return { bot: "Ce numéro ne correspond à aucune commande. Vérifiez le format SAL-XXXXXX.", choices: [{ label: "Réessayer", next: 'tracking_ask' }, { label: "Menu principal", next: 'root' }] };
+        }
+      }
+    },
+    conseil_cat: {
+      bot: "Quelle catégorie vous intéresse ?",
+      choices: [
+        { label: "Bijoux", next: 'conseil_bijoux' },
+        { label: "Vêtements", next: 'conseil_vetements' },
+        { label: "Céramiques", next: 'conseil_ceramiques' },
+        { label: "Accessoires", next: 'conseil_accessoires' },
+        { label: "← Menu principal", next: 'root' },
+      ]
+    },
+    conseil_bijoux: {
+      bot: "Nos bijoux sont faits en résine époxy avec inclusions naturelles (ambre, végétaux), en laiton doré ou en céramique émaillée. Chaque pièce est unique.",
+      choices: [{ label: "Voir les bijoux", link: '/catalogue?cat=bijoux' }, { label: "← Catégories", next: 'conseil_cat' }]
+    },
+    conseil_vetements: {
+      bot: "Nos vêtements sont taillés en lin, coton bio GOTS et laine mérinos. Tailles XS à XXL disponibles. Coupe souple adaptée à toutes les morphologies.",
+      choices: [{ label: "Voir les vêtements", link: '/catalogue?cat=vetements' }, { label: "← Catégories", next: 'conseil_cat' }]
+    },
+    conseil_ceramiques: {
+      bot: "Nos céramiques en grès chamotté passent au four (sauf émaux délicats) et au lave-vaisselle programme délicat. Chaque pièce porte les légères variations du tournage main.",
+      choices: [{ label: "Voir les céramiques", link: '/catalogue?cat=ceramiques' }, { label: "← Catégories", next: 'conseil_cat' }]
+    },
+    conseil_accessoires: {
+      bot: "Sacs, ceintures, écharpes — nos accessoires sont en cuir tannage végétal, lin brut et paille tressée main. Matières naturelles qui se patinent avec le temps.",
+      choices: [{ label: "Voir les accessoires", link: '/catalogue?cat=accessoires' }, { label: "← Catégories", next: 'conseil_cat' }]
+    },
+    livraison: {
+      bot: "Que souhaitez-vous savoir ?",
+      choices: [
+        { label: "Délais de livraison", next: 'livraison_delais' },
+        { label: "Tarifs", next: 'livraison_tarifs' },
+        { label: "Retours", next: 'livraison_retours' },
+        { label: "← Menu principal", next: 'root' },
+      ]
+    },
+    livraison_delais: {
+      bot: "Colissimo : 3–5 jours ouvrés. Mondial Relay : 5–7 jours. Chronopost : 24–48h. Retrait atelier : dès le lendemain.",
+      choices: [{ label: "← Livraison", next: 'livraison' }, { label: "Menu principal", next: 'root' }]
+    },
+    livraison_tarifs: {
+      bot: "Colissimo 6,50 € · Mondial Relay 4,50 € · Chronopost 14 €. Livraison offerte dès 80 € d'achat (Colissimo). Retrait atelier gratuit.",
+      choices: [{ label: "← Livraison", next: 'livraison' }, { label: "Menu principal", next: 'root' }]
+    },
+    livraison_retours: {
+      bot: "Retours acceptés sous 30 jours, frais de retour offerts. Produit dans son emballage d'origine. Remboursement sous 5 jours ouvrés.",
+      choices: [{ label: "← Livraison", next: 'livraison' }, { label: "Menu principal", next: 'root' }]
+    },
+    atelier: {
+      bot: "Notre atelier est situé au 12 rue de l'Arsenal, Rochefort (17300). Ouvert du mardi au samedi, 10h–18h. Visites sur rendez-vous les lundis.",
+      choices: [{ label: "Nous contacter", link: '/contact' }, { label: "Menu principal", next: 'root' }]
+    },
+    parler_ask: {
+      bot: "Laissez-nous votre email, nous vous répondrons sous 24h :",
+      input: true,
+      inputPlaceholder: "votre@email.fr",
+      inputHandler: function(val) {
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim())) {
+          return { bot: "Merci ! Nous vous répondrons sous 24h à <strong>" + val.trim() + "</strong>. À bientôt !", choices: [{ label: "Menu principal", next: 'root' }] };
+        } else {
+          return { bot: "Format d'email invalide. Réessayez :", choices: [{ label: "← Retour", next: 'root' }] };
+        }
+      }
+    },
+  };
+
+  var popup = document.getElementById('chat-popup');
+  var trigger = document.getElementById('chat-trigger');
+  var closeBtn = document.getElementById('chat-close');
+  var messagesEl = document.getElementById('chat-messages');
+  var choicesEl = document.getElementById('chat-choices');
+  var inputWrap = document.getElementById('chat-input-wrap');
+  var inputEl = document.getElementById('chat-input');
+  var sendBtn = document.getElementById('chat-send');
+  var currentInputHandler = null;
+
+  if (!popup || !trigger) return;
+
+  function addMessage(text, role) {
+    var div = document.createElement('div');
+    div.className = 'chat-msg chat-msg-' + role;
+    div.innerHTML = text; // bot HTML allowed (internal content only)
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function showTyping(cb) {
+    var div = document.createElement('div');
+    div.className = 'chat-msg-typing';
+    div.innerHTML = '<span></span><span></span><span></span>';
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    setTimeout(function() { if (div.parentNode) div.parentNode.removeChild(div); cb(); }, 900 + Math.random() * 600);
+  }
+
+  function renderNode(node) {
+    inputWrap.style.display = 'none';
+    choicesEl.innerHTML = '';
+    currentInputHandler = null;
+    addMessage(node.bot, 'bot');
+
+    if (node.input) {
+      currentInputHandler = node.inputHandler;
+      inputWrap.style.display = 'flex';
+      if (node.inputPlaceholder && inputEl) inputEl.placeholder = node.inputPlaceholder;
+      if (inputEl) { inputEl.value = ''; setTimeout(function() { inputEl.focus(); }, 100); }
+    } else if (node.choices) {
+      node.choices.forEach(function(c) {
+        var btn = document.createElement('button');
+        btn.className = 'chat-choice-btn' + (c.label.startsWith('←') ? ' chat-choice-back' : '');
+        btn.textContent = c.label;
+        btn.addEventListener('click', function() {
+          addMessage(c.label, 'user');
+          if (c.link) { setTimeout(function() { window.location.href = c.link; }, 300); return; }
+          showTyping(function() { goTo(c.next); });
+        });
+        choicesEl.appendChild(btn);
+      });
+    }
+  }
+
+  function goTo(nodeKey) {
+    var node = TREE[nodeKey];
+    if (node) renderNode(node); else renderNode(TREE.root);
+  }
+
+  function handleInput() {
+    if (!inputEl || !currentInputHandler) return;
+    var val = inputEl.value.trim();
+    if (!val) return;
+    addMessage(val, 'user');
+    inputWrap.style.display = 'none';
+    var result = currentInputHandler(val);
+    showTyping(function() { renderNode(result); });
+  }
+
+  if (sendBtn) sendBtn.addEventListener('click', handleInput);
+  if (inputEl) inputEl.addEventListener('keydown', function(e) { if (e.key === 'Enter') handleInput(); });
+
+  trigger.addEventListener('click', function() {
+    var isOpen = popup.style.display !== 'none';
+    popup.style.display = isOpen ? 'none' : 'flex';
+    if (!isOpen) {
+      var greeted = window.SaliStore && window.SaliStore.getSessionFlag('chatGreetingSeen');
+      if (!greeted) {
+        if (window.SaliStore) window.SaliStore.setSessionFlag('chatGreetingSeen', true);
+        showTyping(function() { goTo('root'); });
+      }
+    }
+  });
+  if (closeBtn) closeBtn.addEventListener('click', function() { popup.style.display = 'none'; });
+
+  // Auto-greet after 3s first visit
+  setTimeout(function() {
+    var seen = window.SaliStore && window.SaliStore.getSessionFlag('chatGreetingSeen');
+    if (!seen && popup.style.display === 'none') {
+      if (window.SaliStore) window.SaliStore.setSessionFlag('chatGreetingSeen', true);
+      popup.style.display = 'flex';
+      showTyping(function() { goTo('root'); });
+    }
+  }, 3000);
+})();
+</script>
