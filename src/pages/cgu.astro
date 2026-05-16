@@ -1,0 +1,38 @@
+---
+import Layout from '../components/layout/Layout.astro';
+---
+<Layout title="Conditions Générales d'Utilisation">
+  <div class="container legal-page">
+    <h1>Conditions Générales d'Utilisation</h1>
+    <div class="legal-layout">
+      <nav class="legal-toc">
+        <strong>Sommaire</strong>
+        <a href="#objet">Objet</a>
+        <a href="#acces">Accès au site</a>
+        <a href="#propriete">Propriété intellectuelle</a>
+        <a href="#responsabilite">Responsabilité</a>
+        <a href="#droit">Droit applicable</a>
+      </nav>
+      <article class="legal-content">
+        <section id="objet"><h2>Objet</h2><p>Les présentes Conditions Générales d'Utilisation (CGU) définissent les règles d'utilisation du site boutique-salicorne.fr. En accédant au site, vous acceptez sans réserve les présentes CGU.</p></section>
+        <section id="acces"><h2>Accès au site</h2><p>Le site est accessible 24h/24, 7j/7, sauf en cas de maintenance ou de force majeure. Boutique Salicorne se réserve le droit de modifier ou d'interrompre l'accès au site sans préavis.</p></section>
+        <section id="propriete"><h2>Propriété intellectuelle</h2><p>L'ensemble du contenu du site (textes, images, design, code) est protégé par le droit d'auteur et appartient à Boutique Salicorne ou à ses partenaires. Toute reproduction sans autorisation est interdite.</p></section>
+        <section id="responsabilite"><h2>Responsabilité</h2><p>Boutique Salicorne ne peut être tenu responsable des dommages directs ou indirects résultant de l'utilisation du site. Les informations présentées sont fournies à titre indicatif.</p></section>
+        <section id="droit"><h2>Droit applicable</h2><p>Les présentes CGU sont régies par le droit français. Tout litige sera soumis à la compétence exclusive des tribunaux français.</p></section>
+      </article>
+    </div>
+  </div>
+</Layout>
+<style>
+.legal-page { padding: var(--space-xl) 0 var(--space-3xl); }
+.legal-page h1 { margin-bottom: var(--space-2xl); }
+.legal-layout { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-2xl); align-items: start; }
+.legal-toc { position: sticky; top: 96px; border: var(--border); padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.legal-toc strong { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-sm); display: block; }
+.legal-toc a { font-size: 0.82rem; color: var(--gris3); transition: color 0.15s; }
+.legal-toc a:hover { color: var(--rouge); }
+.legal-content section { margin-bottom: var(--space-2xl); scroll-margin-top: 96px; }
+.legal-content h2 { font-size: 1.1rem; margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: var(--border-light); }
+.legal-content p { font-size: 0.9rem; line-height: 1.7; }
+@media (max-width: 768px) { .legal-layout { grid-template-columns: 1fr; } .legal-toc { position: static; } }
+</style>

@@ -1,0 +1,44 @@
+---
+import Layout from '../components/layout/Layout.astro';
+---
+<Layout title="Conditions Générales de Vente">
+  <div class="container legal-page">
+    <h1>Conditions Générales de Vente</h1>
+    <div class="legal-layout">
+      <nav class="legal-toc">
+        <strong>Sommaire</strong>
+        <a href="#objet">Objet</a>
+        <a href="#prix">Prix</a>
+        <a href="#commande">Commande</a>
+        <a href="#paiement">Paiement</a>
+        <a href="#livraison">Livraison</a>
+        <a href="#retours">Retours</a>
+        <a href="#garanties">Garanties</a>
+        <a href="#litiges">Litiges</a>
+      </nav>
+      <article class="legal-content">
+        <section id="objet"><h2>Objet</h2><p>Les présentes Conditions Générales de Vente (CGV) régissent les ventes de produits artisanaux effectuées par Boutique Salicorne. Tout achat implique l'acceptation sans réserve des présentes CGV.</p></section>
+        <section id="prix"><h2>Prix</h2><p>Les prix sont indiqués en euros TTC. Boutique Salicorne se réserve le droit de modifier ses prix à tout moment, mais les produits seront facturés au tarif en vigueur au moment de la commande.</p></section>
+        <section id="commande"><h2>Commande</h2><p>La commande est validée après confirmation du paiement. Un email de confirmation est envoyé dans les 24h. Boutique Salicorne se réserve le droit d'annuler toute commande suspecte ou frauduleuse.</p></section>
+        <section id="paiement"><h2>Paiement</h2><p>Le paiement s'effectue en ligne par carte bancaire (Visa, Mastercard), PayPal ou virement bancaire. Le paiement est sécurisé. Les données bancaires ne sont jamais stockées.</p></section>
+        <section id="livraison"><h2>Livraison</h2><p>Les commandes sont expédiées sous 2-5 jours ouvrés. La livraison est offerte dès 80 € d'achat. Les délais de livraison sont indicatifs et non garantis. Boutique Salicorne ne peut être tenu responsable des retards liés aux transporteurs.</p></section>
+        <section id="retours"><h2>Retours</h2><p>Conformément au droit de rétractation, vous disposez de 14 jours à compter de la réception pour retourner tout article en parfait état. Les frais de retour sont à votre charge sauf en cas d'article défectueux.</p></section>
+        <section id="garanties"><h2>Garanties</h2><p>Tous nos produits bénéficient de la garantie légale de conformité (2 ans) et de la garantie des vices cachés. En cas de défaut, contactez-nous à contact@salicorne-boutique.fr.</p></section>
+        <section id="litiges"><h2>Litiges</h2><p>En cas de litige, nous vous invitons à nous contacter en priorité pour trouver une solution amiable. À défaut, le litige sera soumis aux tribunaux compétents du ressort du siège social de Boutique Salicorne.</p></section>
+      </article>
+    </div>
+  </div>
+</Layout>
+<style>
+.legal-page { padding: var(--space-xl) 0 var(--space-3xl); }
+.legal-page h1 { margin-bottom: var(--space-2xl); }
+.legal-layout { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-2xl); align-items: start; }
+.legal-toc { position: sticky; top: 96px; border: var(--border); padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.legal-toc strong { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-sm); display: block; }
+.legal-toc a { font-size: 0.82rem; color: var(--gris3); transition: color 0.15s; }
+.legal-toc a:hover { color: var(--rouge); }
+.legal-content section { margin-bottom: var(--space-2xl); scroll-margin-top: 96px; }
+.legal-content h2 { font-size: 1.1rem; margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: var(--border-light); }
+.legal-content p { font-size: 0.9rem; line-height: 1.7; }
+@media (max-width: 768px) { .legal-layout { grid-template-columns: 1fr; } .legal-toc { position: static; } }
+</style>
