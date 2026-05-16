@@ -1,0 +1,80 @@
+---
+import { categories } from '../../data/categories';
+import { attributes } from '../../data/attributes';
+---
+<aside class="filter-sidebar" id="filter-sidebar">
+  <div class="filter-section">
+    <h3 class="filter-title">Catégories</h3>
+    {categories.map(cat => (
+      <div class="filter-cat">
+        <label class="filter-check">
+          <input type="checkbox" name="cat" value={cat.id} class="filter-input">
+          <span>{cat.name}</span>
+        </label>
+        <div class="filter-subcats">
+          {cat.subcategories.map(sub => (
+            <label class="filter-check filter-check-sub">
+              <input type="checkbox" name="subcat" value={sub.id} class="filter-input">
+              <span>{sub.name}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="filter-section">
+    <h3 class="filter-title">Prix</h3>
+    <div class="filter-range">
+      <input type="range" id="price-min" min="0" max="250" value="0" step="5">
+      <input type="range" id="price-max" min="0" max="250" value="250" step="5">
+      <div class="filter-range-labels">
+        <span id="price-min-label">0 €</span>
+        <span id="price-max-label">250 €</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-section">
+    <h3 class="filter-title">Matière</h3>
+    {attributes.find(a => a.id === 'matiere')?.values.map(v => (
+      <label class="filter-check">
+        <input type="checkbox" name="matiere" value={v.id} class="filter-input">
+        <span>{v.label}</span>
+      </label>
+    ))}
+  </div>
+
+  <div class="filter-section">
+    <h3 class="filter-title">Disponibilité</h3>
+    <label class="filter-check">
+      <input type="checkbox" name="dispo" value="stock" class="filter-input">
+      <span>En stock</span>
+    </label>
+    <label class="filter-check">
+      <input type="checkbox" name="dispo" value="order" class="filter-input">
+      <span>Sur commande</span>
+    </label>
+  </div>
+
+  <button class="btn btn-outline filter-reset" id="filter-reset" style="width:100%;justify-content:center;margin-top:var(--space-md)">
+    Réinitialiser les filtres
+  </button>
+</aside>
+
+<style>
+.filter-sidebar { width:200px;flex-shrink:0;border-right:var(--border);padding-right:var(--space-xl); }
+.filter-section { margin-bottom:var(--space-xl); }
+.filter-title { font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-display);margin-bottom:var(--space-md); }
+.filter-cat { margin-bottom:var(--space-sm); }
+.filter-subcats { padding-left:var(--space-md);display:none; }
+.filter-cat:has(input:checked) .filter-subcats { display:block; }
+.filter-check { display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;padding:4px 0; }
+.filter-check span { font-size:0.82rem;color:var(--encre2); }
+.filter-check-sub span { font-size:0.77rem;color:var(--gris3); }
+.filter-check input[type="checkbox"] { accent-color:var(--rouge);cursor:pointer; }
+.filter-range { display:flex;flex-direction:column;gap:var(--space-sm); }
+.filter-range input[type="range"] { accent-color:var(--rouge);cursor:pointer; }
+.filter-range-labels { display:flex;justify-content:space-between;font-size:0.78rem;font-family:var(--font-display);font-weight:700; }
+@media (max-width: 768px) { .filter-sidebar { display:none; } }
+</style>

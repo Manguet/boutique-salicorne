@@ -1,0 +1,135 @@
+---
+import Layout from '../components/layout/Layout.astro';
+import ProductCard from '../components/catalogue/ProductCard.astro';
+import FilterSidebar from '../components/catalogue/FilterSidebar.astro';
+import { products } from '../data/products';
+const published = products.filter(p => p.status === 'published');
+---
+<Layout title="Catalogue" description="Tous nos produits artisanaux.">
+  <div class="container catalogue-page">
+    <div class="catalogue-top">
+      <h1 class="catalogue-title">Catalogue</h1>
+      <div class="sort-bar" id="sort-bar">
+        <span id="result-count">{published.length} créations</span>
+        <select id="sort-select" class="sort-select">
+          <option value="newest">Nouveautés</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="rating">Mieux notés</option>
+        </select>
+      </div>
+    </div>
+    <div class="catalogue-layout">
+      <FilterSidebar />
+      <div class="catalogue-grid" id="catalogue-grid">
+        {published.map(p => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+.catalogue-page { padding: var(--space-xl) 0 var(--space-3xl); }
+.catalogue-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xl);padding-bottom:var(--space-lg);border-bottom:var(--border); }
+.catalogue-title { font-size:clamp(1.5rem,3vw,2.5rem); }
+.sort-bar { display:flex;align-items:center;gap:var(--space-md); }
+.sort-bar span { font-size:0.82rem;color:var(--gris3); }
+.sort-select { font-family:var(--font-display);font-size:0.8rem;font-weight:700;padding:8px 12px;border:var(--border);background:var(--fond);cursor:pointer;text-transform:uppercase;letter-spacing:0.05em; }
+.catalogue-layout { display:flex;gap:var(--space-2xl);align-items:flex-start; }
+.catalogue-grid { flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--gris2);border:var(--border); }
+@media (max-width:1024px) { .catalogue-grid { grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<script is:inline>
+(function() {
+  var grid = document.getElementById('catalogue-grid');
+  var countEl = document.getElementById('result-count');
+  var sortSel = document.getElementById('sort-select');
+  var filterInputs = document.querySelectorAll('.filter-input');
+  var priceMin = document.getElementById('price-min');
+  var priceMax = document.getElementById('price-max');
+  var priceMinLabel = document.getElementById('price-min-label');
+  var priceMaxLabel = document.getElementById('price-max-label');
+  var resetBtn = document.getElementById('filter-reset');
+
+  // Read URL params on load
+  var params = new URLSearchParams(window.location.search);
+  var initCat = params.get('cat');
+  if (initCat) {
+    var cb = document.querySelector('input[name="cat"][value="' + initCat + '"]');
+    if (cb) { cb.checked = true; }
+  }
+
+  function applyFilters() {
+    var cards = grid ? Array.from(grid.querySelectorAll('.pcard')) : [];
+    var selCats = Array.from(document.querySelectorAll('input[name="cat"]:checked')).map(function(el) { return el.value; });
+    var minP = priceMin ? parseInt(priceMin.value) : 0;
+    var maxP = priceMax ? parseInt(priceMax.value) : 9999;
+    var sortVal = sortSel ? sortSel.value : 'newest';
+
+    var visible = cards.filter(function(c) {
+      var cat = c.dataset.category; var price = parseInt(c.dataset.price); var stock = parseInt(c.dataset.stock);
+      if (selCats.length > 0 && !selCats.includes(cat)) return false;
+      if (price < minP || price > maxP) return false;
+      return true;
+    });
+
+    // Sort
+    visible.sort(function(a, b) {
+      if (sortVal === 'price-asc') return parseInt(a.dataset.price) - parseInt(b.dataset.price);
+      if (sortVal === 'price-desc') return parseInt(b.dataset.price) - parseInt(a.dataset.price);
+      if (sortVal === 'rating') return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+      return 0;
+    });
+
+    // Show/hide
+    cards.forEach(function(c) { c.style.display = 'none'; });
+    visible.forEach(function(c) { c.style.display = 'flex'; });
+
+    // Reorder DOM
+    if (grid) { visible.forEach(function(c) { grid.appendChild(c); }); }
+
+    if (countEl) countEl.textContent = visible.length + ' création' + (visible.length > 1 ? 's' : '');
+
+    // Update URL
+    var newParams = new URLSearchParams();
+    if (selCats.length > 0) newParams.set('cat', selCats[0]);
+    var newUrl = window.location.pathname + (newParams.toString() ? '?' + newParams.toString() : '');
+    window.history.replaceState({}, '', newUrl);
+  }
+
+  if (filterInputs) filterInputs.forEach(function(i) { i.addEventListener('change', applyFilters); });
+  if (sortSel) sortSel.addEventListener('change', applyFilters);
+  if (priceMin) priceMin.addEventListener('input', function() { if(priceMinLabel) priceMinLabel.textContent = priceMin.value + ' €'; applyFilters(); });
+  if (priceMax) priceMax.addEventListener('input', function() { if(priceMaxLabel) priceMaxLabel.textContent = priceMax.value + ' €'; applyFilters(); });
+  if (resetBtn) resetBtn.addEventListener('click', function() {
+    if (filterInputs) filterInputs.forEach(function(i) { i.checked = false; });
+    if (priceMin) { priceMin.value = '0'; if(priceMinLabel) priceMinLabel.textContent = '0 €'; }
+    if (priceMax) { priceMax.value = '250'; if(priceMaxLabel) priceMaxLabel.textContent = '250 €'; }
+    applyFilters();
+  });
+
+  // Init fav buttons
+  grid && grid.querySelectorAll('.pcard-fav').forEach(function(btn) {
+    var slug = btn.dataset.slug;
+    if (window.SaliStore && window.SaliStore.isFavorite(slug)) btn.classList.add('active');
+    btn.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.SaliStore) { window.SaliStore.toggleFavorite(slug); btn.classList.toggle('active'); }
+    });
+  });
+  // Init add to cart buttons
+  grid && grid.querySelectorAll('.pcard-atc').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.SaliStore) {
+        window.SaliStore.addToCart({ slug: btn.dataset.slug, name: btn.dataset.name, price: parseFloat(btn.dataset.price), artType: btn.dataset.art, qty: 1 });
+        btn.textContent = '✓ Ajouté';
+        setTimeout(function() { btn.textContent = '+ Ajouter'; }, 1500);
+      }
+    });
+  });
+
+  applyFilters();
+})();
+</script>

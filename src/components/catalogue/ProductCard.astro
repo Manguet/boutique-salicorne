@@ -1,0 +1,51 @@
+---
+import type { Product } from '../../data/products';
+interface Props { product: Product; }
+const { product: p } = Astro.props;
+---
+<a href={`/produits/${p.slug}`} class="pcard" data-category={p.categoryId} data-price={p.price} data-rating={p.rating} data-stock={p.stock}>
+  <div class="pcard-img">
+    <div class={`art-${p.artType}`}></div>
+    {p.isNew && <span class="badge badge-rouge" style="position:absolute;top:8px;left:8px">Nouveau</span>}
+    {p.isExclusive && <span class="badge badge-encre" style="position:absolute;top:8px;left:8px">Exclusif</span>}
+    {p.stock === 0 && <span class="badge" style="position:absolute;top:8px;left:8px;background:var(--gris2)">Rupture</span>}
+    <div class="pcard-hover">
+      <button class="btn btn-primary pcard-atc" data-slug={p.slug} data-name={p.name} data-price={p.price} data-art={p.artType}>+ Ajouter</button>
+      <button class="pcard-fav" data-slug={p.slug} aria-label="Favoris">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pcard-info">
+    <span class="pcard-cat">{p.categoryId}</span>
+    <h3 class="pcard-name">{p.name}</h3>
+    <p class="pcard-short">{p.shortDescription}</p>
+    <div class="pcard-price">
+      <strong>{p.price} €</strong>
+      {p.comparePrice && <s>{p.comparePrice} €</s>}
+    </div>
+    <div class="pcard-rating">
+      {"★".repeat(Math.round(p.rating))}{"☆".repeat(5 - Math.round(p.rating))}
+      <span>({p.reviewCount})</span>
+    </div>
+  </div>
+</a>
+
+<style>
+.pcard { display:flex;flex-direction:column;background:var(--fond);transition:background 0.15s; }
+.pcard:hover { background:var(--gris1); }
+.pcard-img { aspect-ratio:3/4;background:var(--gris1);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--gris2); }
+.pcard-hover { position:absolute;inset:0;background:rgba(10,10,10,0.05);display:flex;align-items:flex-end;gap:8px;padding:var(--space-md);opacity:0;transition:opacity 0.2s; }
+.pcard:hover .pcard-hover { opacity:1; }
+.pcard-atc { font-size:0.75rem;padding:8px 12px;flex:1; }
+.pcard-fav { width:36px;height:36px;border:var(--border);background:var(--blanc);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;flex-shrink:0; }
+.pcard-fav:hover,.pcard-fav.active { background:var(--rouge);color:var(--blanc);border-color:var(--rouge); }
+.pcard-info { padding:var(--space-md);display:flex;flex-direction:column;gap:4px; }
+.pcard-cat { font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gris3);font-family:var(--font-display); }
+.pcard-name { font-size:0.9rem;font-weight:700; }
+.pcard-short { font-size:0.77rem;color:var(--gris3);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.pcard-price strong { font-family:var(--font-display);color:var(--rouge);font-size:1rem; }
+.pcard-price s { color:var(--gris3);font-size:0.8rem;margin-left:6px; }
+.pcard-rating { font-size:0.72rem;color:#C4A832; }
+.pcard-rating span { color:var(--gris3);margin-left:4px; }
+</style>
