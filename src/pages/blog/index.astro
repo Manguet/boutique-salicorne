@@ -1,0 +1,78 @@
+---
+import Layout from '../../components/layout/Layout.astro';
+import { blogArticles } from '../../data/blog';
+const published = blogArticles.filter(a => a.status === 'published');
+const allTags = [...new Set(published.flatMap(a => a.tags))];
+---
+<Layout title="Le journal" description="Articles de l'atelier Salicorne — artisanat, mode éco-responsable, céramique et soins naturels.">
+  <div class="container blog-page">
+    <div class="blog-header">
+      <h1>Le journal de l'atelier</h1>
+      <p>Réflexions sur l'artisanat, les matières naturelles et le savoir-faire rochefortais.</p>
+    </div>
+    <div class="blog-layout">
+      <div class="blog-grid">
+        {published.map(a => (
+          <a href={`/blog/${a.slug}`} class="blog-card-full">
+            <div class="blog-card-img-full"><div class={`art-${a.artType}`}></div></div>
+            <div class="blog-card-content">
+              <span class="blog-cat">{a.category}</span>
+              <h2>{a.title}</h2>
+              <p>{a.excerpt}</p>
+              <div class="blog-meta">
+                <span>{new Date(a.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</span>
+                <span>·</span>
+                <span>{a.readTime} min de lecture</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <aside class="blog-sidebar">
+        <div class="sidebar-section">
+          <h3>Tags</h3>
+          <div class="tags-cloud">
+            {allTags.map(tag => <a href={`/blog?tag=${tag}`} class="tag">{tag}</a>)}
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <h3>Articles récents</h3>
+          {published.slice(0,3).map(a => (
+            <a href={`/blog/${a.slug}`} class="sidebar-article">
+              <span class="sidebar-article-title">{a.title}</span>
+              <span class="sidebar-article-date">{new Date(a.date).toLocaleDateString('fr-FR',{month:'short',year:'numeric'})}</span>
+            </a>
+          ))}
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<style>
+.blog-page { padding: var(--space-xl) 0 var(--space-3xl); }
+.blog-header { margin-bottom: var(--space-2xl); padding-bottom: var(--space-xl); border-bottom: var(--border); }
+.blog-header h1 { margin-bottom: var(--space-md); }
+.blog-header p { color: var(--gris3); font-size: 1.05rem; }
+.blog-layout { display: grid; grid-template-columns: 1fr 240px; gap: var(--space-2xl); align-items: start; }
+.blog-grid { display: flex; flex-direction: column; gap: 2px; background: var(--gris2); border: var(--border); }
+.blog-card-full { display: grid; grid-template-columns: 200px 1fr; background: var(--fond); transition: background 0.15s; }
+.blog-card-full:hover { background: var(--gris1); }
+.blog-card-img-full { height: 160px; background: var(--gris1); display: flex; align-items: center; justify-content: center; border-right: var(--border-light); }
+.blog-card-content { padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.blog-cat { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rouge); font-family: var(--font-display); font-weight: 700; }
+.blog-card-content h2 { font-size: 1rem; font-weight: 700; }
+.blog-card-content p { font-size: 0.82rem; color: var(--gris3); line-height: 1.5; }
+.blog-meta { font-size: 0.72rem; color: var(--gris3); display: flex; gap: 8px; margin-top: auto; }
+.blog-sidebar { position: sticky; top: 96px; }
+.sidebar-section { border: var(--border); padding: var(--space-lg); margin-bottom: var(--space-md); }
+.sidebar-section h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-md); }
+.tags-cloud { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.tag { font-size: 0.72rem; padding: 4px 8px; border: var(--border-light); color: var(--encre2); transition: all 0.12s; }
+.tag:hover { border-color: var(--encre); background: var(--gris1); }
+.sidebar-article { display: flex; flex-direction: column; gap: 4px; padding: var(--space-sm) 0; border-bottom: var(--border-light); }
+.sidebar-article:last-child { border-bottom: none; }
+.sidebar-article-title { font-size: 0.8rem; font-weight: 600; }
+.sidebar-article-date { font-size: 0.72rem; color: var(--gris3); }
+@media (max-width: 768px) { .blog-layout { grid-template-columns: 1fr; } .blog-card-full { grid-template-columns: 1fr; } }
+</style>

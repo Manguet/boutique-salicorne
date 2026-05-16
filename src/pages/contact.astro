@@ -1,0 +1,131 @@
+---
+import Layout from '../components/layout/Layout.astro';
+---
+<Layout title="Contact" description="Contactez l'atelier Salicorne — question, devis, partenariat ou SAV.">
+  <div class="container contact-page">
+    <div class="contact-header">
+      <h1>Nous contacter</h1>
+      <p>Choisissez le type de demande pour un traitement rapide.</p>
+    </div>
+    <!-- Sélecteur type -->
+    <div class="contact-types" id="contact-types">
+      {[
+        { id:'general', icon:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', label:'Question générale' },
+        { id:'devis',   icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', label:'Devis / Personnalisé' },
+        { id:'partenariat', icon:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 7a4 4 0 1 1 0-8 4 4 0 0 1 0 8z', label:'Partenariat & presse' },
+        { id:'sav',     icon:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', label:'Service après-vente' },
+      ].map(t => (
+        <button class="contact-type-btn" data-type={t.id}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={t.icon}/></svg>
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </div>
+    <!-- Formulaires -->
+    <div class="contact-forms">
+      <div class="contact-form" id="form-general" style="display:none">
+        <h2>Question générale</h2>
+        <div class="form-row"><input type="text" placeholder="Prénom & Nom *" class="form-input"><input type="email" placeholder="Email *" class="form-input"></div>
+        <input type="text" placeholder="Sujet" class="form-input full">
+        <textarea placeholder="Votre message *" class="form-input form-textarea" rows="5"></textarea>
+        <button class="btn btn-primary contact-submit" data-type="general">Envoyer →</button>
+      </div>
+      <div class="contact-form" id="form-devis" style="display:none">
+        <h2>Commande personnalisée / Devis</h2>
+        <div class="form-row"><input type="text" placeholder="Prénom & Nom *" class="form-input"><input type="email" placeholder="Email *" class="form-input"></div>
+        <div class="form-row">
+          <select class="form-input"><option>Type de produit</option><option>Bijou</option><option>Vêtement</option><option>Céramique</option><option>Accessoire</option><option>Autre</option></select>
+          <input type="text" placeholder="Budget approximatif (€)" class="form-input">
+        </div>
+        <input type="text" placeholder="Dimensions approximatives" class="form-input full">
+        <textarea placeholder="Décrivez votre projet *" class="form-input form-textarea" rows="5"></textarea>
+        <button class="btn btn-primary contact-submit" data-type="devis">Envoyer →</button>
+      </div>
+      <div class="contact-form" id="form-partenariat" style="display:none">
+        <h2>Partenariat & presse</h2>
+        <div class="form-row"><input type="text" placeholder="Nom *" class="form-input"><input type="text" placeholder="Organisation *" class="form-input"></div>
+        <div class="form-row"><input type="email" placeholder="Email *" class="form-input"><input type="url" placeholder="Site web" class="form-input"></div>
+        <select class="form-input full"><option>Type de partenariat</option><option>Revendeur</option><option>Presse / Médias</option><option>Influenceur</option><option>Autre</option></select>
+        <textarea placeholder="Votre message *" class="form-input form-textarea" rows="4"></textarea>
+        <button class="btn btn-primary contact-submit" data-type="partenariat">Envoyer →</button>
+      </div>
+      <div class="contact-form" id="form-sav" style="display:none">
+        <h2>Service après-vente</h2>
+        <div class="form-row"><input type="text" placeholder="Prénom & Nom *" class="form-input"><input type="email" placeholder="Email *" class="form-input"></div>
+        <input type="text" placeholder="N° de commande (ex: SAL-123456)" class="form-input full">
+        <select class="form-input full"><option>Type de problème</option><option>Retard de livraison</option><option>Produit endommagé</option><option>Taille incorrecte</option><option>Autre</option></select>
+        <textarea placeholder="Description du problème *" class="form-input form-textarea" rows="4"></textarea>
+        <label class="form-checkbox"><input type="checkbox"> J'autorise le retour du produit si nécessaire</label>
+        <button class="btn btn-primary contact-submit" data-type="sav">Envoyer →</button>
+      </div>
+      <div class="contact-success" id="contact-success" style="display:none">
+        <div class="success-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2>Message envoyé !</h2>
+        <p id="success-msg"></p>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+.contact-page { padding: var(--space-xl) 0 var(--space-3xl); max-width: 760px; }
+.contact-header { margin-bottom: var(--space-xl); }
+.contact-header p { color: var(--gris3); }
+.contact-types { display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--gris2);border:var(--border);margin-bottom:var(--space-xl); }
+.contact-type-btn { background:var(--fond);padding:var(--space-xl) var(--space-md);display:flex;flex-direction:column;align-items:center;gap:var(--space-sm);font-family:var(--font-body);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;border:none; }
+.contact-type-btn:hover,.contact-type-btn.active { background:var(--encre);color:var(--blanc); }
+.contact-form { border:var(--border);padding:var(--space-xl); }
+.contact-form h2 { margin-bottom:var(--space-xl); }
+.form-input { border:var(--border-light);padding:10px var(--space-md);font-family:var(--font-body);font-size:0.875rem;outline:none;background:var(--blanc);width:100%;margin-bottom:var(--space-md); }
+.form-input.full { display:block; }
+.form-input:focus { border-color:var(--encre); }
+.form-row { display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md); }
+.form-textarea { resize:vertical; }
+.form-checkbox { display:flex;align-items:center;gap:var(--space-sm);font-size:0.82rem;margin-bottom:var(--space-lg);cursor:pointer; }
+.contact-submit { margin-top:var(--space-md); }
+.contact-success { border:var(--border);padding:var(--space-2xl);text-align:center; }
+.success-icon { width:64px;height:64px;border-radius:50%;background:var(--vert);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-xl); }
+.contact-success h2 { margin-bottom:var(--space-md); }
+.contact-success p { color:var(--gris3); }
+@media (max-width:640px) { .contact-types { grid-template-columns:repeat(2,1fr); } .form-row { grid-template-columns:1fr; } }
+</style>
+
+<script is:inline>
+(function() {
+  var MESSAGES = {
+    general: "Nous avons bien reçu votre message et vous répondrons sous 24h ouvrées.",
+    devis: "Votre demande de devis a été transmise à notre atelier. Nous vous contacterons sous 2-3 jours ouvrés pour discuter de votre projet.",
+    partenariat: "Merci pour votre intérêt ! Notre équipe commerciale examinera votre proposition et vous répondra sous 5 jours ouvrés.",
+    sav: "Votre demande SAV est enregistrée. Un(e) conseiller(ère) vous contactera sous 24h pour trouver la meilleure solution.",
+  };
+
+  document.querySelectorAll('.contact-type-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.contact-type-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var type = btn.dataset.type;
+      document.querySelectorAll('.contact-form').forEach(function(f) { f.style.display = 'none'; });
+      var form = document.getElementById('form-' + type);
+      if (form) form.style.display = 'block';
+      document.getElementById('contact-success').style.display = 'none';
+    });
+  });
+
+  document.querySelectorAll('.contact-submit').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var type = btn.dataset.type;
+      btn.textContent = 'Envoi…';
+      btn.disabled = true;
+      setTimeout(function() {
+        document.querySelectorAll('.contact-form').forEach(function(f) { f.style.display = 'none'; });
+        var success = document.getElementById('contact-success');
+        var msg = document.getElementById('success-msg');
+        if (success) success.style.display = 'block';
+        if (msg) msg.textContent = MESSAGES[type] || MESSAGES.general;
+      }, 1500);
+    });
+  });
+})();
+</script>
