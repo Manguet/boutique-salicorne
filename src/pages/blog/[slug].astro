@@ -1,6 +1,6 @@
 ---
 import Layout from '../../components/layout/Layout.astro';
-import { blogArticles, getArticleBySlug } from '../../data/blog';
+import { blogArticles } from '../../data/blog';
 
 export function getStaticPaths() {
   return blogArticles.map(a => ({ params: { slug: a.slug }, props: { article: a } }));
