@@ -1,0 +1,312 @@
+---
+import Layout from '../../components/layout/Layout.astro';
+import { products, getProductBySlug } from '../../data/products';
+import { categories } from '../../data/categories';
+
+export function getStaticPaths() {
+  return products.map(p => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+
+const { product: p } = Astro.props;
+const category = categories.find(c => c.id === p.categoryId);
+const related = products.filter(r => r.categoryId === p.categoryId && r.slug !== p.slug).slice(0, 4);
+---
+<Layout title={p.name} description={p.shortDescription}>
+  <div class="container product-page">
+    <!-- Fil d'Ariane -->
+    <nav class="breadcrumb">
+      <a href="/">Accueil</a> / <a href="/catalogue">Catalogue</a> / <a href={`/catalogue?cat=${p.categoryId}`}>{category?.name}</a> / <span>{p.name}</span>
+    </nav>
+
+    <div class="product-layout">
+      <!-- Galerie -->
+      <div class="product-gallery">
+        <div class="gallery-thumbs" id="gallery-thumbs">
+          {[1,2,3,4].map((_, i) => (
+            <button class={`gallery-thumb${i===0?' active':''}`} data-idx={i}>
+              <div class={`art-${p.artType}`} style="transform:scale(0.6)"></div>
+            </button>
+          ))}
+        </div>
+        <div class="gallery-main">
+          <div class={`art-${p.artType} gallery-main-art`}></div>
+        </div>
+      </div>
+
+      <!-- Infos produit -->
+      <div class="product-info">
+        <span class="product-cat">{category?.name}</span>
+        <h1 class="product-name">{p.name}</h1>
+        <div class="product-rating">
+          <span class="stars">{"★".repeat(Math.round(p.rating))}{"☆".repeat(5-Math.round(p.rating))}</span>
+          <span class="review-count">{p.reviewCount} avis</span>
+        </div>
+
+        <div class="product-price">
+          <strong id="display-price">{p.price} €</strong>
+          {p.comparePrice && <s>{p.comparePrice} €</s>}
+        </div>
+
+        <!-- Sélecteur tailles -->
+        {p.variants.sizes && p.variants.sizes.length > 0 && (
+          <div class="variant-group">
+            <label class="variant-label">Taille</label>
+            <div class="variant-sizes" id="variant-sizes">
+              {p.variants.sizes.map(s => (
+                <button class="variant-size-btn" data-size={s}>{s}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <!-- Sélecteur couleurs -->
+        {p.variants.colors && p.variants.colors.length > 0 && (
+          <div class="variant-group">
+            <label class="variant-label">Couleur</label>
+            <div class="variant-colors" id="variant-colors">
+              {p.variants.colors.map(c => (
+                <button class="variant-color-btn" data-color={c} title={c}></button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <!-- Stock -->
+        {p.stock > 0 && p.stock <= 5 && (
+          <p class="stock-warning">Plus que {p.stock} en stock !</p>
+        )}
+        {p.stock === 0 && <p class="stock-empty">Rupture de stock</p>}
+
+        <!-- CTA -->
+        <div class="product-ctas">
+          <button class="btn btn-primary product-atc" id="product-atc" style="flex:1;justify-content:center" data-slug={p.slug} data-name={p.name} data-price={p.price} data-art={p.artType} {p.stock === 0 ? 'disabled' : ''}>
+            {p.stock > 0 ? 'Ajouter au panier' : 'Rupture de stock'}
+          </button>
+          <button class="btn btn-outline product-fav" id="product-fav" data-slug={p.slug} aria-label="Favoris">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+
+        <!-- Accordéons -->
+        <div class="accordions">
+          {[
+            { id:'desc', label:'Description', content: p.description },
+            { id:'mat', label:'Matières & entretien', content: 'Voir les matières dans la description. Lavage à la main recommandé (30°C max pour les textiles). Séchage à plat.' },
+            { id:'livr', label:'Livraison & retours', content: 'Livraison Colissimo (3-5j), Mondial Relay (5-7j) ou Chronopost (24-48h). Livraison offerte dès 80 €. Retours 30 jours.' },
+          ].map(acc => (
+            <div class="accordion" data-id={acc.id}>
+              <button class="accordion-trigger">
+                {acc.label}
+                <svg class="accordion-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="accordion-body"><p>{acc.content}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Produits similaires -->
+    {related.length > 0 && (
+      <section class="related">
+        <h2>Vous aimerez aussi</h2>
+        <div class="related-grid">
+          {related.map(r => (
+            <a href={`/produits/${r.slug}`} class="product-card">
+              <div class="product-card-img"><div class={`art-${r.artType}`}></div></div>
+              <div class="product-card-info">
+                <h3 class="product-card-name">{r.name}</h3>
+                <div class="product-card-price"><strong>{r.price} €</strong></div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Avis -->
+    <section class="reviews" id="reviews">
+      <h2>Avis clients ({p.reviewCount})</h2>
+      <div id="reviews-list"></div>
+      <div class="review-form">
+        <h3>Laisser un avis</h3>
+        <div class="star-input" id="star-input">
+          {[1,2,3,4,5].map(n => <button class="star-btn" data-val={n}>★</button>)}
+        </div>
+        <input type="text" id="review-author" placeholder="Votre prénom" class="review-input">
+        <textarea id="review-comment" placeholder="Votre avis..." class="review-input review-textarea" rows="4"></textarea>
+        <button class="btn btn-primary" id="review-submit">Publier l'avis</button>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+.product-page { padding: var(--space-xl) 0 var(--space-3xl); }
+.breadcrumb { font-size:0.8rem;color:var(--gris3);margin-bottom:var(--space-xl); }
+.breadcrumb a { color:var(--gris3); } .breadcrumb a:hover { color:var(--rouge); }
+.product-layout { display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2xl);margin-bottom:var(--space-2xl); }
+/* Gallery */
+.product-gallery { display:flex;gap:var(--space-md); }
+.gallery-thumbs { display:flex;flex-direction:column;gap:var(--space-sm); }
+.gallery-thumb { width:64px;height:64px;border:var(--border-light);background:var(--gris1);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color 0.15s;overflow:hidden; }
+.gallery-thumb.active { border:var(--border); }
+.gallery-main { flex:1;border:var(--border);background:var(--gris1);display:flex;align-items:center;justify-content:center;min-height:420px; }
+.gallery-main-art { transform:scale(2.5); }
+/* Info */
+.product-cat { font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--rouge);font-family:var(--font-display);font-weight:700; }
+.product-name { font-size:clamp(1.5rem,3vw,2rem);margin:var(--space-sm) 0; }
+.product-rating { display:flex;gap:var(--space-sm);align-items:center;margin-bottom:var(--space-lg); }
+.stars { color:#C4A832;font-size:1rem; }
+.review-count { font-size:0.8rem;color:var(--gris3); }
+.product-price { margin-bottom:var(--space-xl); }
+.product-price strong { font-family:var(--font-display);font-size:2rem;color:var(--rouge); }
+.product-price s { color:var(--gris3);font-size:1.1rem;margin-left:var(--space-sm); }
+.variant-group { margin-bottom:var(--space-lg); }
+.variant-label { font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-display);font-weight:700;display:block;margin-bottom:var(--space-sm); }
+.variant-sizes { display:flex;gap:var(--space-sm);flex-wrap:wrap; }
+.variant-size-btn { padding:8px 14px;border:var(--border-light);background:var(--blanc);font-family:var(--font-body);font-size:0.82rem;cursor:pointer;transition:all 0.12s; }
+.variant-size-btn:hover,.variant-size-btn.active { border:var(--border);background:var(--encre);color:var(--blanc); }
+.variant-colors { display:flex;gap:var(--space-sm); }
+.variant-color-btn { width:28px;height:28px;border:var(--border-light);border-radius:50%;cursor:pointer;transition:all 0.12s; }
+.variant-color-btn.active { border:var(--border);box-shadow:0 0 0 3px var(--blanc),0 0 0 5px var(--encre); }
+.stock-warning { font-size:0.82rem;color:var(--rouge);font-weight:600;margin-bottom:var(--space-md); }
+.stock-empty { font-size:0.82rem;color:var(--gris3);font-weight:600;margin-bottom:var(--space-md); }
+.product-ctas { display:flex;gap:var(--space-md);margin-bottom:var(--space-xl); }
+/* Accordéons */
+.accordion { border-bottom:var(--border-light); }
+.accordion-trigger { width:100%;display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) 0;font-family:var(--font-display);font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;background:none;border:none;cursor:pointer;text-align:left; }
+.accordion-icon { transition:transform 0.2s; }
+.accordion.open .accordion-icon { transform:rotate(180deg); }
+.accordion-body { display:none;padding-bottom:var(--space-md); }
+.accordion.open .accordion-body { display:block; }
+.accordion-body p { font-size:0.875rem;line-height:1.7;color:var(--encre2); }
+/* Related */
+.related { border-top:var(--border);padding-top:var(--space-2xl);margin-bottom:var(--space-2xl); }
+.related h2 { margin-bottom:var(--space-xl); }
+.related-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--gris2);border:var(--border); }
+/* Reviews */
+.reviews { border-top:var(--border);padding-top:var(--space-2xl); }
+.reviews h2 { margin-bottom:var(--space-xl); }
+.review-form { margin-top:var(--space-xl);padding:var(--space-xl);border:var(--border);background:var(--gris1); }
+.review-form h3 { margin-bottom:var(--space-lg); }
+.star-input { display:flex;gap:4px;margin-bottom:var(--space-md); }
+.star-btn { font-size:1.5rem;background:none;border:none;cursor:pointer;color:var(--gris2);transition:color 0.1s; }
+.star-btn.active,.star-btn:hover { color:#C4A832; }
+.review-input { width:100%;border:var(--border-light);padding:10px var(--space-md);font-family:var(--font-body);font-size:0.875rem;background:var(--blanc);margin-bottom:var(--space-md);outline:none; }
+.review-input:focus { border-color:var(--encre); }
+.review-textarea { resize:vertical; }
+@media (max-width:768px) {
+  .product-layout { grid-template-columns:1fr; }
+  .related-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+
+<script is:inline define:vars={{ pSlug: p.slug, pName: p.name, pPrice: p.price, pArtType: p.artType, colorMap: { naturel:'#D4C5A9', encre:'#1A1A1A', rouge:'#E63B1E', vert:'#1E4A32', ecru:'#F5F0E8', terracotta:'#C4622D', ardoise:'#5A6475', ambre:'#D4860B' } }}>
+var selectedSize = '';
+var selectedColor = '';
+var selectedRating = 0;
+
+// Couleur swatches
+document.querySelectorAll('.variant-color-btn').forEach(function(btn) {
+  var color = btn.dataset.color;
+  btn.style.background = colorMap[color] || '#ccc';
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.variant-color-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    selectedColor = color;
+  });
+});
+
+// Tailles
+document.querySelectorAll('.variant-size-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.variant-size-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    selectedSize = btn.dataset.size;
+  });
+});
+
+// Accordéons
+document.querySelectorAll('.accordion').forEach(function(acc) {
+  acc.querySelector('.accordion-trigger').addEventListener('click', function() {
+    acc.classList.toggle('open');
+  });
+});
+
+// Gallery thumbs
+document.querySelectorAll('.gallery-thumb').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.gallery-thumb').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  });
+});
+
+// Add to cart
+var atcBtn = document.getElementById('product-atc');
+if (atcBtn) {
+  atcBtn.addEventListener('click', function() {
+    if (!window.SaliStore) return;
+    var variant = [selectedSize, selectedColor].filter(Boolean).join(' / ');
+    window.SaliStore.addToCart({ slug: pSlug, name: pName, price: pPrice, qty: 1, variant: variant, artType: pArtType });
+    atcBtn.textContent = '✓ Ajouté au panier !';
+    setTimeout(function() { atcBtn.textContent = 'Ajouter au panier'; }, 2000);
+  });
+}
+
+// Favoris
+var favBtn = document.getElementById('product-fav');
+if (favBtn && window.SaliStore) {
+  if (window.SaliStore.isFavorite(pSlug)) favBtn.style.background = 'var(--rouge)';
+  favBtn.addEventListener('click', function() {
+    window.SaliStore.toggleFavorite(pSlug);
+    favBtn.style.background = window.SaliStore.isFavorite(pSlug) ? 'var(--rouge)' : '';
+  });
+}
+
+// Étoiles avis
+document.querySelectorAll('.star-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    selectedRating = parseInt(btn.dataset.val);
+    document.querySelectorAll('.star-btn').forEach(function(b) {
+      b.classList.toggle('active', parseInt(b.dataset.val) <= selectedRating);
+    });
+  });
+});
+
+// Soumettre avis
+var reviewSubmit = document.getElementById('review-submit');
+if (reviewSubmit) {
+  reviewSubmit.addEventListener('click', function() {
+    var author = document.getElementById('review-author');
+    var comment = document.getElementById('review-comment');
+    if (!author || !comment || !author.value.trim() || !comment.value.trim() || selectedRating === 0) {
+      alert('Merci de remplir tous les champs et de noter le produit.');
+      return;
+    }
+    if (window.SaliStore) {
+      window.SaliStore.addReview({ productSlug: pSlug, author: author.value.trim(), rating: selectedRating, comment: comment.value.trim(), date: new Date().toISOString().split('T')[0], approved: true });
+    }
+    var list = document.getElementById('reviews-list');
+    if (list) {
+      var div = document.createElement('div');
+      div.className = 'review-item';
+      var stars = document.createElement('div');
+      stars.className = 'stars';
+      stars.style.color = '#C4A832';
+      stars.textContent = '★'.repeat(selectedRating) + '☆'.repeat(5-selectedRating);
+      var authorEl = document.createElement('strong');
+      authorEl.textContent = author.value.trim();
+      var commentEl = document.createElement('p');
+      commentEl.textContent = comment.value.trim();
+      commentEl.style.fontSize = '0.875rem';
+      div.appendChild(stars); div.appendChild(authorEl); div.appendChild(commentEl);
+      list.prepend(div);
+    }
+    author.value = ''; comment.value = ''; selectedRating = 0;
+    document.querySelectorAll('.star-btn').forEach(function(b) { b.classList.remove('active'); });
+    reviewSubmit.textContent = '✓ Avis publié !';
+    setTimeout(function() { reviewSubmit.textContent = "Publier l'avis"; }, 2000);
+  });
+}
+</script>
