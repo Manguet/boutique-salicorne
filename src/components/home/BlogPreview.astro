@@ -1,0 +1,47 @@
+---
+import { getRecentArticles } from '../../data/blog';
+const articles = getRecentArticles(3);
+---
+<section class="blog-preview">
+  <div class="container">
+    <div class="featured-header">
+      <h2>Le journal de l'atelier</h2>
+      <a href="/blog" class="btn btn-outline">Tous les articles →</a>
+    </div>
+    <div class="blog-preview-grid">
+      {articles.map(a => (
+        <a href={`/blog/${a.slug}`} class="blog-card">
+          <div class="blog-card-img">
+            <div class={`art-${a.artType}`}></div>
+          </div>
+          <div class="blog-card-info">
+            <span class="blog-card-cat">{a.category}</span>
+            <h3 class="blog-card-title">{a.title}</h3>
+            <p class="blog-card-excerpt">{a.excerpt}</p>
+            <span class="blog-card-meta">{new Date(a.date).toLocaleDateString('fr-FR', {day:'numeric',month:'long',year:'numeric'})} · {a.readTime} min</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+.blog-preview { padding: var(--space-2xl) 0; }
+.blog-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--gris2); border: var(--border); }
+.blog-card { background: var(--fond); display: flex; flex-direction: column; transition: background 0.15s; }
+.blog-card:hover { background: var(--gris1); }
+.blog-card-img { height: 160px; background: var(--gris1); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--gris2); }
+.blog-card-info { padding: var(--space-md); display: flex; flex-direction: column; gap: 6px; }
+.blog-card-cat { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rouge); font-family: var(--font-display); font-weight: 700; }
+.blog-card-title { font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+.blog-card-excerpt { font-size: 0.8rem; color: var(--gris3); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.blog-card-meta { font-size: 0.72rem; color: var(--gris3); margin-top: auto; }
+/* CSS art for blog */
+.art-workshop { width:80px;height:60px;background:linear-gradient(160deg,#C4A832,#8B6914);border:2px solid var(--encre); }
+.art-jewelry { width:60px;height:60px;border-radius:50%;border:8px solid #D4860B;box-shadow:0 0 0 2px var(--encre); }
+.art-fabric { width:80px;height:60px;background:repeating-linear-gradient(0deg,#D4C5A9,#D4C5A9 4px,#B8A88A 4px,#B8A88A 8px);border:2px solid var(--encre); }
+.art-pottery { width:60px;height:80px;background:radial-gradient(ellipse at 50% 40%,#8B6914,#4A2504);border:2px solid var(--encre);border-radius:4px 4px 40% 40%; }
+.art-soap { width:60px;height:35px;background:linear-gradient(160deg,#C8D4BC,#8FAB7E);border:2px solid var(--encre);border-radius:6px; }
+@media (max-width: 768px) { .blog-preview-grid { grid-template-columns: 1fr; } }
+</style>

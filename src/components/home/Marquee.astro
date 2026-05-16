@@ -1,0 +1,21 @@
+---
+---
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-content" aria-hidden="true">
+      Livraison offerte dès 80 € &nbsp;·&nbsp; Pièces uniques &nbsp;·&nbsp; Retours 30 jours &nbsp;·&nbsp; Atelier à Rochefort &nbsp;·&nbsp; Fait main en France &nbsp;·&nbsp; Matières naturelles certifiées &nbsp;·&nbsp;
+      Livraison offerte dès 80 € &nbsp;·&nbsp; Pièces uniques &nbsp;·&nbsp; Retours 30 jours &nbsp;·&nbsp; Atelier à Rochefort &nbsp;·&nbsp; Fait main en France &nbsp;·&nbsp; Matières naturelles certifiées &nbsp;·&nbsp;
+    </span>
+  </div>
+</div>
+
+<style>
+.marquee-wrap { background: var(--encre); border-bottom: var(--border); overflow: hidden; padding: 12px 0; }
+.marquee-track { display: flex; }
+.marquee-content {
+  font-family: var(--font-display); font-size: 0.8rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--blanc);
+  white-space: nowrap;
+  animation: marquee-scroll 28s linear infinite;
+}
+</style>

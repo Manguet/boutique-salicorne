@@ -1,6 +1,13 @@
 ---
 import Layout from '../components/layout/Layout.astro';
+import BentoHero from '../components/home/BentoHero.astro';
+import Marquee from '../components/home/Marquee.astro';
+import FeaturedProducts from '../components/home/FeaturedProducts.astro';
+import BlogPreview from '../components/home/BlogPreview.astro';
 ---
-<Layout title="Accueil">
-  <h1 style="padding: 4rem; font-size: 2rem;">Boutique Salicorne — Layout OK</h1>
+<Layout title="Accueil" description="Boutique Salicorne — Créations artisanales faites main à Rochefort.">
+  <BentoHero />
+  <Marquee />
+  <FeaturedProducts />
+  <BlogPreview />
 </Layout>
