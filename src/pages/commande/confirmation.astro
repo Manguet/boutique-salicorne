@@ -1,0 +1,81 @@
+---
+import Layout from '../../components/layout/Layout.astro';
+---
+<Layout title="Commande confirmée">
+  <div class="container confirmation-page">
+    <div class="confirmation-card" id="confirmation-card">
+      <!-- Rempli par JS -->
+    </div>
+  </div>
+</Layout>
+
+<style>
+.confirmation-page { padding: var(--space-3xl) 0; display:flex; justify-content:center; }
+.confirmation-card { max-width:560px;width:100%;border:var(--border);padding:var(--space-2xl);box-shadow:var(--shadow-lg);text-align:center; }
+.conf-check { width:72px;height:72px;border-radius:50%;background:var(--rouge);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-xl); }
+.conf-order-id { font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--rouge);margin-bottom:var(--space-md); }
+.conf-items { text-align:left;border:var(--border-light);margin:var(--space-xl) 0; }
+.conf-item { display:flex;justify-content:space-between;padding:var(--space-sm) var(--space-md);border-bottom:var(--border-light);font-size:0.82rem; }
+.conf-item:last-child { border-bottom:none; }
+</style>
+
+<script is:inline>
+(function() {
+  var card = document.getElementById('confirmation-card');
+  var order = JSON.parse(localStorage.getItem('sali_last_order') || 'null');
+  if (!card) return;
+  var fmt = function(n) { return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n); };
+
+  var checkCircle = document.createElement('div');
+  checkCircle.className = 'conf-check';
+  checkCircle.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  var title = document.createElement('h1');
+  title.style.fontSize = 'clamp(1.5rem,3vw,2rem)';
+  title.textContent = 'Commande confirm\u00e9e !';
+
+  var orderId = document.createElement('div');
+  orderId.className = 'conf-order-id';
+  orderId.textContent = order ? order.id : 'SAL-??????';
+
+  var msg = document.createElement('p');
+  msg.style.color = 'var(--gris3)';
+  msg.style.fontSize = '0.875rem';
+  msg.style.marginTop = '8px';
+  msg.textContent = 'Vous recevrez une confirmation par email sous 24h.';
+
+  card.appendChild(checkCircle);
+  card.appendChild(title);
+  card.appendChild(orderId);
+  card.appendChild(msg);
+
+  if (order && order.items) {
+    var itemsList = document.createElement('div');
+    itemsList.className = 'conf-items';
+    order.items.forEach(function(item) {
+      var row = document.createElement('div');
+      row.className = 'conf-item';
+      var nameSpan = document.createElement('span');
+      nameSpan.textContent = item.name + (item.variant ? ' (' + item.variant + ')' : '') + ' \u00d7' + item.qty;
+      var priceSpan = document.createElement('span');
+      priceSpan.textContent = fmt(item.price * item.qty);
+      row.appendChild(nameSpan); row.appendChild(priceSpan);
+      itemsList.appendChild(row);
+    });
+    var totalRow = document.createElement('div');
+    totalRow.className = 'conf-item';
+    totalRow.style.fontWeight = '700';
+    totalRow.innerHTML = '<span>Total</span><span>' + fmt(order.total) + '</span>';
+    itemsList.appendChild(totalRow);
+    card.appendChild(itemsList);
+  }
+
+  var cta = document.createElement('a');
+  cta.href = '/catalogue';
+  cta.className = 'btn btn-primary';
+  cta.style.marginTop = '24px';
+  cta.style.display = 'inline-flex';
+  cta.textContent = 'Continuer mes achats \u2192';
+  card.appendChild(cta);
+})();
+</script>
