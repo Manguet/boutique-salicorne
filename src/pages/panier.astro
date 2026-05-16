@@ -60,6 +60,7 @@ import { relayPoints } from '../data/relayPoints';
   var selectedShipping = 'colissimo';
   var selectedRelay = null;
   var promoApplied = null;
+  var promoCode = '';
   var PROMO_CODES = { 'SALI10': { type:'percent', value:10 }, 'SALI15': { type:'percent', value:15 }, 'VELLFREE': { type:'shipping', value:0 } };
 
   function getShippingPrice(mode, subtotal) {
@@ -152,20 +153,27 @@ import { relayPoints } from '../data/relayPoints';
     promoDiv.className = 'promo-input';
     var promoInput = document.createElement('input');
     promoInput.type = 'text'; promoInput.placeholder = 'Code promo';
+    if (promoApplied && promoCode) promoInput.value = promoCode;
     var promoBtn = document.createElement('button');
     promoBtn.className = 'btn btn-outline';
     promoBtn.textContent = 'Appliquer';
     promoBtn.style.fontSize = '0.78rem';
     var promoMsg = document.createElement('div');
     promoMsg.className = 'promo-msg';
+    if (promoApplied) {
+      promoMsg.style.color = 'var(--vert)';
+      promoMsg.textContent = '✓ Code appliqué : ' + (promoApplied.type === 'percent' ? '-' + promoApplied.value + '%' : 'Livraison offerte');
+    }
     promoBtn.addEventListener('click', function() {
       var code = promoInput.value.trim().toUpperCase();
       if (PROMO_CODES[code]) {
         promoApplied = PROMO_CODES[code];
+        promoCode = code;
         promoMsg.style.color = 'var(--vert)';
         promoMsg.textContent = '✓ Code appliqué : ' + (promoApplied.type === 'percent' ? '-' + promoApplied.value + '%' : 'Livraison offerte');
       } else {
         promoApplied = null;
+        promoCode = '';
         promoMsg.style.color = 'var(--rouge)';
         promoMsg.textContent = 'Code invalide.';
       }
@@ -254,14 +262,14 @@ import { relayPoints } from '../data/relayPoints';
     summary.appendChild(totalLine);
 
     // Save data for checkout
-    localStorage.setItem('sali_checkout_data', JSON.stringify({ subtotal, promoDiscount, shippingPrice, total, shippingMode: selectedShipping, relayPointId: selectedRelay }));
+    localStorage.setItem('sali_checkout_data', JSON.stringify({ subtotal, promoDiscount, shippingPrice, total, shippingMode: selectedShipping, relayPointId: selectedRelay, promoCode: promoCode }));
 
     var ctaBtn = document.createElement('a');
     ctaBtn.href = '/commande';
     ctaBtn.className = 'btn btn-rouge';
     ctaBtn.style.width = '100%';
     ctaBtn.style.justifyContent = 'center';
-    ctaBtn.style.marginTop = '16px';
+    ctaBtn.style.marginTop = 'var(--space-md)';
     ctaBtn.textContent = 'Passer la commande →';
     summary.appendChild(ctaBtn);
 

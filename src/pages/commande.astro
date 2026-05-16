@@ -82,7 +82,6 @@ import Layout from '../components/layout/Layout.astro';
 
 <script is:inline>
 (function() {
-  var currentStep = 1;
   var formData = {};
 
   function goStep(n) {
@@ -96,7 +95,6 @@ import Layout from '../components/layout/Layout.astro';
         if (s === n) progEl.classList.add('active');
       }
     });
-    currentStep = n;
   }
 
   function renderSummary() {
