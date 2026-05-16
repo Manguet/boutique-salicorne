@@ -1,0 +1,26 @@
+---
+---
+<div class="topbar" id="topbar" style="display:none">
+  <span id="topbar-text"></span>
+</div>
+
+<style>
+.topbar {
+  padding: 10px var(--space-xl); text-align: center;
+  font-family: var(--font-body); font-size: 0.82rem; font-weight: 500;
+  color: var(--blanc); background: var(--rouge);
+  border-bottom: var(--border);
+}
+</style>
+
+<script is:inline>
+(function() {
+  const stored = localStorage.getItem('sali_topbar');
+  const topbar = stored ? JSON.parse(stored) : { text: 'Livraison offerte dès 80 € · Retours 30 jours · Fait à Rochefort', color: '#E63B1E', active: true };
+  if (topbar.active) {
+    const el = document.getElementById('topbar');
+    const txt = document.getElementById('topbar-text');
+    if (el && txt) { el.style.background = topbar.color; txt.textContent = topbar.text; el.style.display = 'block'; }
+  }
+})();
+</script>

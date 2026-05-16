@@ -1,0 +1,111 @@
+---
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import Topbar from './Topbar.astro';
+import DemoBanner from './DemoBanner.astro';
+import '../../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = 'Boutique Salicorne', description = 'Créations artisanales · Rochefort' } = Astro.props;
+---
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content={description}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <title>{title} — Salicorne</title>
+</head>
+<body>
+  <Topbar />
+  <Nav />
+  <main>
+    <slot />
+  </main>
+  <Footer />
+  <DemoBanner />
+
+  <script is:inline>
+  (function() {
+    var CART_KEY     = 'sali_cart';
+    var ORDERS_KEY   = 'sali_orders';
+    var FAV_KEY      = 'sali_favorites';
+    var REVIEWS_KEY  = 'sali_reviews';
+    var CHAT_KEY     = 'sali_chat';
+    var ADMIN_KEY    = 'sali_admin_overrides';
+    var FLAGS_KEY    = 'sali_flags';
+
+    function get(key, def) {
+      try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+      catch(e) { return def; }
+    }
+    function set(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+    }
+
+    window.SaliStore = {
+      getCart: function() { return get(CART_KEY, []); },
+      addToCart: function(item) {
+        var cart = this.getCart();
+        var key = item.slug + '|' + (item.variant || '');
+        var existing = cart.find(function(i) { return (i.slug + '|' + (i.variant || '')) === key; });
+        if (existing) { existing.qty += (item.qty || 1); }
+        else { cart.push({ slug: item.slug, name: item.name, price: item.price, qty: item.qty || 1, variant: item.variant || '', artType: item.artType || '' }); }
+        set(CART_KEY, cart);
+        document.dispatchEvent(new CustomEvent('sali:cart-updated'));
+      },
+      removeFromCart: function(slug, variant) {
+        var cart = this.getCart().filter(function(i) {
+          return !(i.slug === slug && (variant === undefined || i.variant === variant));
+        });
+        set(CART_KEY, cart);
+        document.dispatchEvent(new CustomEvent('sali:cart-updated'));
+      },
+      updateQty: function(slug, qty, variant) {
+        var cart = this.getCart().map(function(i) {
+          if (i.slug === slug && (variant === undefined || i.variant === variant)) i.qty = qty;
+          return i;
+        }).filter(function(i) { return i.qty > 0; });
+        set(CART_KEY, cart);
+        document.dispatchEvent(new CustomEvent('sali:cart-updated'));
+      },
+      clearCart: function() { set(CART_KEY, []); document.dispatchEvent(new CustomEvent('sali:cart-updated')); },
+      getCartTotal: function() { return this.getCart().reduce(function(s,i) { return s + i.price * i.qty; }, 0); },
+      getCartCount: function() { return this.getCart().reduce(function(s,i) { return s + i.qty; }, 0); },
+      addOrder: function(order) { var orders = get(ORDERS_KEY, []); orders.unshift(order); set(ORDERS_KEY, orders); },
+      getOrders: function() { return get(ORDERS_KEY, []); },
+      toggleFavorite: function(slug) {
+        var favs = get(FAV_KEY, []);
+        var idx = favs.indexOf(slug);
+        if (idx >= 0) favs.splice(idx, 1); else favs.push(slug);
+        set(FAV_KEY, favs);
+      },
+      isFavorite: function(slug) { return get(FAV_KEY, []).includes(slug); },
+      addReview: function(review) { var reviews = get(REVIEWS_KEY, []); reviews.push(review); set(REVIEWS_KEY, reviews); },
+      getReviews: function(slug) { return get(REVIEWS_KEY, []).filter(function(r) { return r.productSlug === slug; }); },
+      getAdminOverrides: function() { return get(ADMIN_KEY, {}); },
+      saveAdminOverride: function(key, value) {
+        var overrides = this.getAdminOverrides();
+        overrides[key] = value;
+        set(ADMIN_KEY, overrides);
+      },
+      getSessionFlag: function(key) { return get(FLAGS_KEY, {})[key]; },
+      setSessionFlag: function(key, value) {
+        var flags = get(FLAGS_KEY, {});
+        flags[key] = value;
+        set(FLAGS_KEY, flags);
+      },
+    };
+  })();
+  </script>
+</body>
+</html>
+
+<style is:global>
+main { min-height: 60vh; padding-bottom: var(--space-3xl); }
+</style>

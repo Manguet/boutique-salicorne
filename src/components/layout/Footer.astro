@@ -1,0 +1,58 @@
+---
+---
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">SALICORNE</span>
+      <p>Créations artisanales · Rochefort</p>
+      <p>12 rue de l'Arsenal, 17300 Rochefort</p>
+    </div>
+    <nav class="footer-nav">
+      <div>
+        <strong>Boutique</strong>
+        <a href="/catalogue">Tous les produits</a>
+        <a href="/catalogue?cat=bijoux">Bijoux</a>
+        <a href="/catalogue?cat=vetements">Vêtements</a>
+        <a href="/catalogue?cat=ceramiques">Céramiques</a>
+      </div>
+      <div>
+        <strong>Atelier</strong>
+        <a href="/atelier">Notre histoire</a>
+        <a href="/blog">Le journal</a>
+        <a href="/contact">Contact</a>
+      </div>
+      <div>
+        <strong>Infos</strong>
+        <a href="/mentions-legales">Mentions légales</a>
+        <a href="/cgv">CGV</a>
+        <a href="/cgu">CGU</a>
+        <a href="/admin-login">Espace pro</a>
+      </div>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <span>© 2026 Boutique Salicorne — Tous droits réservés</span>
+      <span>Site démo créé par <a href="https://velliane.fr">Velliane</a></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+.footer { background: var(--encre); color: var(--blanc); padding: var(--space-2xl) 0 0; margin-bottom: 32px; }
+.footer-inner { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2xl); padding-bottom: var(--space-2xl); }
+.footer-logo { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; display: block; margin-bottom: var(--space-md); }
+.footer-brand p { color: var(--gris3); font-size: 0.875rem; margin-top: var(--space-xs); }
+.footer-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); }
+.footer-nav div { display: flex; flex-direction: column; gap: var(--space-sm); }
+.footer-nav strong { font-family: var(--font-display); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris3); margin-bottom: var(--space-xs); }
+.footer-nav a { font-size: 0.875rem; color: var(--gris2); transition: color 0.15s; }
+.footer-nav a:hover { color: var(--rouge); }
+.footer-bottom { border-top: 1px solid var(--encre2); padding: var(--space-md) 0; }
+.footer-bottom .container { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--gris3); }
+.footer-bottom a { color: var(--rouge); }
+@media (max-width: 768px) {
+  .footer-inner { grid-template-columns: 1fr; }
+  .footer-nav { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
