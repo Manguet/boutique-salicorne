@@ -43,6 +43,7 @@ const published = products.filter(p => p.status === 'published');
 <script is:inline>
 (function() {
   var grid = document.getElementById('catalogue-grid');
+  var originalOrder = grid ? Array.from(grid.querySelectorAll('.pcard')) : [];
   var countEl = document.getElementById('result-count');
   var sortSel = document.getElementById('sort-select');
   var filterInputs = document.querySelectorAll('.filter-input');
@@ -56,13 +57,14 @@ const published = products.filter(p => p.status === 'published');
   var params = new URLSearchParams(window.location.search);
   var initCat = params.get('cat');
   if (initCat) {
-    var cb = document.querySelector('input[name="cat"][value="' + initCat + '"]');
-    if (cb) { cb.checked = true; }
+    var cbs = document.querySelectorAll('input[name="cat"]');
+    cbs.forEach(function(el) { if (el.value === initCat) el.checked = true; });
   }
 
   function applyFilters() {
     var cards = grid ? Array.from(grid.querySelectorAll('.pcard')) : [];
     var selCats = Array.from(document.querySelectorAll('input[name="cat"]:checked')).map(function(el) { return el.value; });
+    var selDispo = Array.from(document.querySelectorAll('input[name="dispo"]:checked')).map(function(el) { return el.value; });
     var minP = priceMin ? parseInt(priceMin.value) : 0;
     var maxP = priceMax ? parseInt(priceMax.value) : 9999;
     var sortVal = sortSel ? sortSel.value : 'newest';
@@ -71,10 +73,17 @@ const published = products.filter(p => p.status === 'published');
       var cat = c.dataset.category; var price = parseInt(c.dataset.price); var stock = parseInt(c.dataset.stock);
       if (selCats.length > 0 && !selCats.includes(cat)) return false;
       if (price < minP || price > maxP) return false;
+      if (selDispo.length > 0) {
+        if (selDispo.includes('stock') && !selDispo.includes('order') && stock === 0) return false;
+        if (selDispo.includes('order') && !selDispo.includes('stock') && stock > 0) return false;
+      }
       return true;
     });
 
     // Sort
+    if (sortVal === 'newest') {
+      visible.sort(function(a, b) { return originalOrder.indexOf(a) - originalOrder.indexOf(b); });
+    }
     visible.sort(function(a, b) {
       if (sortVal === 'price-asc') return parseInt(a.dataset.price) - parseInt(b.dataset.price);
       if (sortVal === 'price-desc') return parseInt(b.dataset.price) - parseInt(a.dataset.price);

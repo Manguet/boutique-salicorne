@@ -14,7 +14,7 @@ import { attributes } from '../../data/attributes';
         <div class="filter-subcats">
           {cat.subcategories.map(sub => (
             <label class="filter-check filter-check-sub">
-              <input type="checkbox" name="subcat" value={sub.id} class="filter-input">
+              <input type="checkbox" name="subcat" value={sub.id}>
               <span>{sub.name}</span>
             </label>
           ))}
@@ -39,7 +39,7 @@ import { attributes } from '../../data/attributes';
     <h3 class="filter-title">Matière</h3>
     {attributes.find(a => a.id === 'matiere')?.values.map(v => (
       <label class="filter-check">
-        <input type="checkbox" name="matiere" value={v.id} class="filter-input">
+        <input type="checkbox" name="matiere" value={v.id}>
         <span>{v.label}</span>
       </label>
     ))}
