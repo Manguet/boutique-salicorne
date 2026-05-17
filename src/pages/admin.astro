@@ -1,0 +1,412 @@
+---
+import { products } from '../data/products';
+import { categories } from '../data/categories';
+import { orders } from '../data/orders';
+import { customers } from '../data/customers';
+import { blogArticles } from '../data/blog';
+import { relayPoints } from '../data/relayPoints';
+import { defaultSettings } from '../data/settings';
+---
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <title>Admin — Salicorne</title>
+  <style>
+    /* ====== CSS ADMIN COMPLET ====== */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --rouge:#E63B1E;--rouge2:#C22D12;--blanc:#FFFFFF;--fond:#F7F7F5;
+      --encre:#0A0A0A;--encre2:#2A2822;--gris1:#F0F0EE;--gris2:#DEDEDD;--gris3:#9A9A96;--vert:#1E4A32;
+      --font-display:'Syne',system-ui,sans-serif;--font-body:'Plus Jakarta Sans',system-ui,sans-serif;
+      --sidebar:240px;--header:56px;
+    }
+    body{font-family:var(--font-body);background:var(--fond);color:var(--encre);display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+    /* Sidebar */
+    .admin-sidebar{background:var(--encre);color:var(--blanc);position:fixed;top:0;left:0;width:var(--sidebar);height:100vh;display:flex;flex-direction:column;overflow-y:auto;z-index:100}
+    .sidebar-logo{padding:20px;font-family:var(--font-display);font-size:1rem;font-weight:800;border-bottom:1px solid #2A2822;display:flex;align-items:center;gap:8px}
+    .sidebar-logo span{font-size:0.65rem;color:var(--gris3);font-weight:400}
+    .sidebar-nav{flex:1;padding:16px 0}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:0.82rem;cursor:pointer;transition:all 0.12s;color:var(--gris3);border-left:3px solid transparent}
+    .nav-item:hover{background:#1a1a1a;color:var(--blanc)}
+    .nav-item.active{background:#1a1a1a;color:var(--blanc);border-left-color:var(--rouge)}
+    .nav-item svg{flex-shrink:0}
+    .nav-section-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:#3a3a3a;padding:16px 20px 6px;font-family:var(--font-display)}
+    .sidebar-footer{padding:16px;border-top:1px solid #2A2822}
+    .sidebar-footer a{font-size:0.78rem;color:var(--gris3);display:block;margin-bottom:6px;transition:color 0.12s}
+    .sidebar-footer a:hover{color:var(--rouge)}
+    /* Main */
+    .admin-main{grid-column:2;padding-left:0}
+    .admin-topbar{background:var(--blanc);border-bottom:2px solid var(--gris2);height:var(--header);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:50}
+    .admin-breadcrumb{font-size:0.82rem;color:var(--gris3);flex:1}
+    .admin-breadcrumb strong{color:var(--encre)}
+    .admin-content{padding:24px;max-width:1200px}
+    /* KPI Cards */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+    .kpi-card{background:var(--blanc);border:2px solid var(--gris2);padding:20px;transition:box-shadow 0.15s}
+    .kpi-card:hover{box-shadow:4px 4px 0 var(--encre)}
+    .kpi-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gris3);font-family:var(--font-display);margin-bottom:8px}
+    .kpi-value{font-family:var(--font-display);font-size:1.8rem;font-weight:800}
+    .kpi-delta{font-size:0.72rem;margin-top:4px}
+    .kpi-delta.up{color:var(--vert)}.kpi-delta.down{color:var(--rouge)}
+    /* Charts */
+    .chart-section{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+    .chart-card{background:var(--blanc);border:2px solid var(--gris2);padding:20px}
+    .chart-card h3{font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;font-family:var(--font-display)}
+    /* Tables */
+    .admin-table-wrap{background:var(--blanc);border:2px solid var(--gris2);margin-bottom:24px;overflow-x:auto}
+    .admin-table-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:2px solid var(--gris2)}
+    .admin-table-header h3{font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-display)}
+    table{width:100%;border-collapse:collapse}
+    th{background:var(--gris1);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;padding:10px 16px;text-align:left;border-bottom:2px solid var(--gris2);font-family:var(--font-display)}
+    td{padding:10px 16px;font-size:0.82rem;border-bottom:1px solid var(--gris2)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--gris1)}
+    /* Status badges */
+    .status{display:inline-block;padding:2px 8px;font-size:0.68rem;font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border-radius:2px}
+    .status-pending{background:#FFF3CD;color:#856404}.status-preparing{background:#CCE5FF;color:#004085}
+    .status-shipped{background:#D4EDDA;color:#155724}.status-delivered{background:#C3E6CB;color:#155724}
+    .status-cancelled{background:#F8D7DA;color:#721C24}
+    .status-published{background:#D4EDDA;color:#155724}.status-draft{background:var(--gris1);color:var(--gris3)}
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-family:var(--font-display);font-weight:700;font-size:0.78rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;border:none}
+    .btn-encre{background:var(--encre);color:var(--blanc)}.btn-encre:hover{background:var(--rouge)}
+    .btn-outline-sm{background:none;border:2px solid var(--gris2);color:var(--encre);font-family:var(--font-display);font-size:0.72rem;padding:6px 10px;cursor:pointer;transition:all 0.12s}
+    .btn-outline-sm:hover{border-color:var(--encre)}
+    .btn-danger{background:#dc3545;color:white}
+    /* Form elements */
+    .admin-input{width:100%;border:2px solid var(--gris2);padding:8px 12px;font-family:var(--font-body);font-size:0.82rem;background:var(--blanc);outline:none}
+    .admin-input:focus{border-color:var(--encre)}
+    .admin-select{border:2px solid var(--gris2);padding:8px 12px;font-family:var(--font-body);font-size:0.82rem;background:var(--blanc);outline:none;cursor:pointer}
+    .admin-label{font-size:0.75rem;font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:6px}
+    .toggle-wrap{display:flex;align-items:center;gap:12px;font-size:0.82rem}
+    input[type="checkbox"].toggle{width:36px;height:20px;appearance:none;background:var(--gris2);border-radius:10px;cursor:pointer;position:relative;transition:background 0.15s}
+    input[type="checkbox"].toggle:checked{background:var(--vert)}
+    input[type="checkbox"].toggle::after{content:'';position:absolute;width:14px;height:14px;background:white;border-radius:50%;top:3px;left:3px;transition:left 0.15s}
+    input[type="checkbox"].toggle:checked::after{left:19px}
+    /* Tabs */
+    .admin-tabs{display:flex;border-bottom:2px solid var(--gris2);margin-bottom:24px}
+    .admin-tab{padding:10px 20px;font-family:var(--font-display);font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--gris3);transition:all 0.15s;background:none;border-top:none;border-left:none;border-right:none}
+    .admin-tab:hover{color:var(--encre)}.admin-tab.active{color:var(--rouge);border-bottom-color:var(--rouge)}
+    /* Sections */
+    .admin-section{display:none}.admin-section.active{display:block}
+    /* Slide panel */
+    .slide-panel{position:fixed;top:0;right:0;width:480px;height:100vh;background:var(--blanc);border-left:2px solid var(--gris2);box-shadow:-8px 0 32px rgba(0,0,0,0.1);z-index:200;transform:translateX(100%);transition:transform 0.3s;overflow-y:auto}
+    .slide-panel.open{transform:translateX(0)}
+    .slide-panel-header{padding:20px;border-bottom:2px solid var(--gris2);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--blanc);z-index:10}
+    .slide-panel-body{padding:24px}
+    .form-group{margin-bottom:20px}
+    /* Toast */
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--encre);color:var(--blanc);padding:10px 20px;font-size:0.82rem;font-family:var(--font-display);z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none}
+    .toast.show{opacity:1}
+    /* SEO score */
+    .seo-score{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+    .seo-gauge{width:80px;height:80px;position:relative}
+    .seo-gauge-num{font-family:var(--font-display);font-size:1.4rem;font-weight:800;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+    /* Alert cards */
+    .alert-card{padding:12px 16px;border-left:4px solid;margin-bottom:8px;font-size:0.82rem}
+    .alert-warning{border-color:#ffc107;background:#FFF3CD}.alert-info{border-color:var(--rouge);background:#FFE8E4}
+    /* Responsive */
+    @media(max-width:1024px){body{grid-template-columns:1fr}.admin-sidebar{display:none}.admin-main{grid-column:1}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar">
+  <div class="sidebar-logo">
+    SALICORNE <span>Admin</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" data-section="dashboard">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section-label">Boutique</div>
+    <div class="nav-item" data-section="catalogue">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      Catalogue
+    </div>
+    <div class="nav-item" data-section="commandes">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      Commandes
+    </div>
+    <div class="nav-item" data-section="clients">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clients
+    </div>
+    <div class="nav-section-label">Contenu</div>
+    <div class="nav-item" data-section="blog">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Blog
+    </div>
+    <div class="nav-section-label">Croissance</div>
+    <div class="nav-item" data-section="marketing">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Marketing
+    </div>
+    <div class="nav-item" data-section="seo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      SEO
+    </div>
+    <div class="nav-section-label">Configuration</div>
+    <div class="nav-item" data-section="parametres">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Paramètres
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/" target="_blank">Voir le site ↗</a>
+    <a href="/admin-login" id="admin-logout">Déconnexion</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="admin-main">
+  <div class="admin-topbar">
+    <div class="admin-breadcrumb">Admin — <strong id="breadcrumb-section">Dashboard</strong></div>
+    <button class="btn-outline-sm" onclick="showToast('Notifications — aucune nouvelle')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+  </div>
+  <div class="admin-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="admin-section active" id="section-dashboard">
+      <div class="kpi-grid" id="kpi-grid">
+        <!-- Rempli par JS -->
+      </div>
+      <div class="chart-section">
+        <div class="chart-card">
+          <h3>Ventes 30 derniers jours</h3>
+          <canvas id="sales-chart" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Alertes</h3>
+          <div class="alert-card alert-warning">3 produits sous seuil de stock</div>
+          <div class="alert-card alert-info">2 avis en attente de modération</div>
+          <div class="alert-card alert-info">1 commande en attente depuis 48h</div>
+        </div>
+      </div>
+      <div class="chart-section">
+        <div class="admin-table-wrap">
+          <div class="admin-table-header"><h3>Top 5 produits</h3></div>
+          <table id="top-products-table"></table>
+        </div>
+        <div class="admin-table-wrap">
+          <div class="admin-table-header"><h3>Dernières commandes</h3><a href="#" onclick="showSection('commandes');return false" style="font-size:0.78rem;color:var(--rouge)">Voir tout →</a></div>
+          <table id="recent-orders-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CATALOGUE (placeholder, rempli Task 15) ===== -->
+    <div class="admin-section" id="section-catalogue">
+      <div class="admin-tabs" id="catalogue-tabs">
+        {['Produits','Catégories','Attributs & Variantes','Filtres catalogue','Collections','Stocks','Avis clients'].map((t,i) => (
+          <button class={`admin-tab${i===0?' active':''}`} data-cat-tab={i}>{t}</button>
+        ))}
+      </div>
+      <div id="cat-tab-content"><!-- Rempli Task 15 --></div>
+    </div>
+
+    <!-- ===== COMMANDES (placeholder, rempli Task 16) ===== -->
+    <div class="admin-section" id="section-commandes">
+      <div id="commandes-content"><!-- Rempli Task 16 --></div>
+    </div>
+
+    <!-- ===== CLIENTS (placeholder, rempli Task 16) ===== -->
+    <div class="admin-section" id="section-clients">
+      <div id="clients-content"><!-- Rempli Task 16 --></div>
+    </div>
+
+    <!-- ===== BLOG (placeholder, rempli Task 17) ===== -->
+    <div class="admin-section" id="section-blog">
+      <div id="blog-content"><!-- Rempli Task 17 --></div>
+    </div>
+
+    <!-- ===== MARKETING (placeholder, rempli Task 17) ===== -->
+    <div class="admin-section" id="section-marketing">
+      <div id="marketing-content"><!-- Rempli Task 17 --></div>
+    </div>
+
+    <!-- ===== SEO (placeholder, rempli Task 17) ===== -->
+    <div class="admin-section" id="section-seo">
+      <div id="seo-content"><!-- Rempli Task 17 --></div>
+    </div>
+
+    <!-- ===== PARAMÈTRES (placeholder, rempli Task 17) ===== -->
+    <div class="admin-section" id="section-parametres">
+      <div id="parametres-content"><!-- Rempli Task 17 --></div>
+    </div>
+
+  </div><!-- /admin-content -->
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script is:inline define:vars={{ productsData: products, ordersData: orders, customersData: customers, blogsData: blogArticles, categoriesData: categories, relayData: relayPoints, settingsData: defaultSettings }}>
+// ===== UTILS =====
+var fmt = function(n) { return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n); };
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+// ===== AUTH CHECK =====
+if (!sessionStorage.getItem('salicorne_admin')) { window.location.href = '/admin-login'; }
+document.getElementById('admin-logout').addEventListener('click', function() {
+  sessionStorage.removeItem('salicorne_admin'); window.location.href = '/admin-login';
+});
+
+// ===== NAVIGATION =====
+function showSection(id) {
+  document.querySelectorAll('.admin-section').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  var secEl = document.getElementById('section-' + id);
+  if (secEl) secEl.classList.add('active');
+  var navEl = document.querySelector('[data-section="' + id + '"]');
+  if (navEl) navEl.classList.add('active');
+  var bc = document.getElementById('breadcrumb-section');
+  if (bc) bc.textContent = id.charAt(0).toUpperCase() + id.slice(1);
+}
+document.querySelectorAll('.nav-item').forEach(function(item) {
+  item.addEventListener('click', function() { showSection(item.dataset.section); });
+});
+
+// ===== DASHBOARD =====
+(function() {
+  // KPIs
+  var kpiGrid = document.getElementById('kpi-grid');
+  if (kpiGrid) {
+    var kpis = [
+      { label:'CA du mois', value:'4 820 \u20ac', delta:'+12% vs mois pr\u00e9c\u00e9dent', up:true },
+      { label:'Commandes', value:'47', delta:'+8 nouvelles cette semaine', up:true },
+      { label:'Panier moyen', value:'102 \u20ac', delta:'+3% vs mois pr\u00e9c\u00e9dent', up:true },
+      { label:'Visiteurs', value:'1 243', delta:'-5% vs semaine pr\u00e9c\u00e9dente', up:false },
+    ];
+    kpis.forEach(function(k) {
+      var card = document.createElement('div');
+      card.className = 'kpi-card';
+      var label = document.createElement('div');
+      label.className = 'kpi-label';
+      label.textContent = k.label;
+      var value = document.createElement('div');
+      value.className = 'kpi-value';
+      value.textContent = k.value;
+      var delta = document.createElement('div');
+      delta.className = 'kpi-delta ' + (k.up ? 'up' : 'down');
+      delta.textContent = k.delta;
+      card.appendChild(label);
+      card.appendChild(value);
+      card.appendChild(delta);
+      kpiGrid.appendChild(card);
+    });
+  }
+  // Chart
+  var canvas = document.getElementById('sales-chart');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var data = [];
+    for (var i=0;i<30;i++) data.push(50 + Math.random()*200 + (i%7===6?-50:0));
+    var maxV = Math.max.apply(null, data);
+    var w = canvas.offsetWidth || 400; var h = 200;
+    canvas.width = w; canvas.height = h;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle = '#E63B1E'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    data.forEach(function(v,i) {
+      var x = (i/(data.length-1))*w; var y = h - (v/maxV)*(h-20) - 10;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // Fill area
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+    ctx.fillStyle = 'rgba(230,59,30,0.08)'; ctx.fill();
+  }
+  // Top products
+  var topTable = document.getElementById('top-products-table');
+  if (topTable) {
+    var thead = document.createElement('thead');
+    var headerRow = document.createElement('tr');
+    ['Produit','Ventes','CA','Stock'].forEach(function(h) {
+      var th = document.createElement('th');
+      th.textContent = h;
+      headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+    topTable.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    productsData.slice(0,5).forEach(function(p) {
+      var sales = Math.floor(Math.random()*50+5);
+      var tr = document.createElement('tr');
+      var tdName = document.createElement('td');
+      tdName.textContent = p.name;
+      var tdSales = document.createElement('td');
+      tdSales.textContent = sales;
+      var tdCA = document.createElement('td');
+      tdCA.textContent = fmt(p.price * sales);
+      var tdStock = document.createElement('td');
+      if (p.stock < 5) {
+        var span = document.createElement('span');
+        span.style.color = 'var(--rouge)';
+        span.textContent = p.stock;
+        tdStock.appendChild(span);
+      } else {
+        tdStock.textContent = p.stock;
+      }
+      tr.appendChild(tdName);
+      tr.appendChild(tdSales);
+      tr.appendChild(tdCA);
+      tr.appendChild(tdStock);
+      tbody.appendChild(tr);
+    });
+    topTable.appendChild(tbody);
+  }
+  // Recent orders
+  var recentTable = document.getElementById('recent-orders-table');
+  if (recentTable) {
+    var thead2 = document.createElement('thead');
+    var headerRow2 = document.createElement('tr');
+    ['N\u00b0','Client','Total','Statut'].forEach(function(h) {
+      var th = document.createElement('th');
+      th.textContent = h;
+      headerRow2.appendChild(th);
+    });
+    thead2.appendChild(headerRow2);
+    recentTable.appendChild(thead2);
+    var tbody2 = document.createElement('tbody');
+    ordersData.slice(0,5).forEach(function(o) {
+      var statusMap = { pending:'pending', preparing:'preparing', shipped:'shipped', delivered:'delivered', cancelled:'cancelled' };
+      var tr = document.createElement('tr');
+      var tdId = document.createElement('td');
+      tdId.style.fontFamily = 'var(--font-display)';
+      tdId.style.fontSize = '0.78rem';
+      tdId.textContent = o.id;
+      var tdCustomer = document.createElement('td');
+      tdCustomer.textContent = o.customer;
+      var tdTotal = document.createElement('td');
+      tdTotal.textContent = fmt(o.total);
+      var tdStatus = document.createElement('td');
+      var badge = document.createElement('span');
+      badge.className = 'status status-' + (statusMap[o.status] || o.status);
+      badge.textContent = o.status;
+      tdStatus.appendChild(badge);
+      tr.appendChild(tdId);
+      tr.appendChild(tdCustomer);
+      tr.appendChild(tdTotal);
+      tr.appendChild(tdStatus);
+      tbody2.appendChild(tr);
+    });
+    recentTable.appendChild(tbody2);
+  }
+})();
+</script>
+</body>
+</html>

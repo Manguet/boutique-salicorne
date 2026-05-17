@@ -1,0 +1,42 @@
+---
+---
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <title>Admin — Salicorne</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--rouge:#E63B1E;--encre:#0A0A0A;--blanc:#FFFFFF;--gris3:#9A9A96;--font-display:'Syne',sans-serif;--font-body:'Plus Jakarta Sans',sans-serif}
+    body{background:var(--encre);display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-body)}
+    .login-card{width:380px;background:var(--blanc);border:2px solid #2A2822;padding:40px}
+    .login-logo{font-family:var(--font-display);font-weight:800;font-size:1.5rem;display:block;margin-bottom:8px}
+    .login-subtitle{font-size:0.8rem;color:var(--gris3);margin-bottom:32px;display:block}
+    .login-demo{font-size:0.75rem;background:#2A2822;color:var(--gris3);padding:8px 12px;margin-bottom:24px;text-align:center}
+    .login-input{width:100%;border:2px solid #DEDEDD;padding:10px 14px;font-family:var(--font-body);font-size:0.875rem;outline:none;background:#F7F7F5;margin-bottom:14px}
+    .login-input:focus{border-color:var(--encre)}
+    .login-btn{width:100%;padding:12px;background:var(--encre);color:var(--blanc);font-family:var(--font-display);font-weight:800;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.1em;border:none;cursor:pointer;transition:background 0.15s}
+    .login-btn:hover{background:var(--rouge)}
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <span class="login-logo">SALICORNE</span>
+    <span class="login-subtitle">Espace administration</span>
+    <div class="login-demo">Site de démonstration · tout identifiant accepté</div>
+    <input type="email" class="login-input" placeholder="Email" id="login-email" value="admin@salicorne.fr">
+    <input type="password" class="login-input" placeholder="Mot de passe" id="login-pwd" value="••••••••">
+    <button class="login-btn" id="login-btn">Accéder →</button>
+  </div>
+  <script is:inline>
+  document.getElementById('login-btn').addEventListener('click', function() {
+    sessionStorage.setItem('salicorne_admin', '1');
+    window.location.href = '/admin';
+  });
+  document.getElementById('login-pwd').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { sessionStorage.setItem('salicorne_admin', '1'); window.location.href = '/admin'; }
+  });
+  </script>
+</body>
+</html>
