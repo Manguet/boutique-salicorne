@@ -419,6 +419,13 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     btn.addEventListener('click', function() { showCatTab(parseInt(btn.dataset.catTab)); });
   });
 
+  window.downloadFakeCSV = function() {
+    var csv = 'Produit,Stock,Seuil\n';
+    productsData.forEach(function(p) { csv += '"' + p.name + '",' + p.stock + ',' + p.stockAlert + '\n'; });
+    var a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'salicorne-stocks.csv'; a.click();
+  };
+
   function renderCatTab(idx) {
     var container = document.getElementById('cat-tab-content');
     if (!container) return;
@@ -552,31 +559,33 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     container.innerHTML = html;
   }
 
+  // ---- Attrs data (IIFE scope for window.showAttr) ----
+  var attrData = [
+    {id:'taille',name:'Taille',type:'text-button',values:['XS','S','M','L','XL','XXL']},
+    {id:'couleur',name:'Couleur',type:'swatch',values:['Naturel','Encre','Vermillon','Forêt','Écru','Terracotta','Ardoise','Ambre']},
+    {id:'matiere',name:'Matière',type:'select',values:['Lin','Coton bio','Laine','Chanvre','Cuir naturel','Résine','Grès','Faïence']},
+    {id:'finition',name:'Finition',type:'text-button',values:['Mat','Brillant','Satiné','Brut']},
+  ];
+  window.showAttr = function(id) {
+    var attr = attrData.find(function(a) { return a.id === id; });
+    if (!attr) return;
+    var detail = document.getElementById('attr-detail');
+    detail.innerHTML = '<h3 style="margin-bottom:16px;font-size:0.9rem">' + attr.name + ' — ' + attr.type + '</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">';
+    attr.values.forEach(function(v) {
+      detail.innerHTML += '<span style="padding:6px 12px;border:2px solid var(--encre);font-size:0.78rem;font-family:var(--font-display);font-weight:700">' + v + '</span>';
+    });
+    detail.innerHTML += '</div><input type="text" class="admin-input" placeholder="Nouvelle valeur..." style="max-width:200px;display:inline-block;margin-right:8px"><button class="btn btn-encre" onclick="showToast(\'Valeur ajoutée (démo)\')">Ajouter</button>';
+  };
+
   // ---- Tab 2: Attributs ----
   function renderAttributes(container) {
     var html = '<h2 style="font-size:1rem;margin-bottom:16px">Attributs & Variantes</h2><div style="display:grid;grid-template-columns:240px 1fr;gap:16px">';
     html += '<div style="border:2px solid var(--gris2);background:var(--blanc)" id="attr-list">';
-    var attrData = [
-      {id:'taille',name:'Taille',type:'text-button',values:['XS','S','M','L','XL','XXL']},
-      {id:'couleur',name:'Couleur',type:'swatch',values:['Naturel','Encre','Vermillon','Forêt','Écru','Terracotta','Ardoise','Ambre']},
-      {id:'matiere',name:'Matière',type:'select',values:['Lin','Coton bio','Laine','Chanvre','Cuir naturel','Résine','Grès','Faïence']},
-      {id:'finition',name:'Finition',type:'text-button',values:['Mat','Brillant','Satiné','Brut']},
-    ];
     attrData.forEach(function(a) {
       html += '<div style="padding:12px 16px;border-bottom:1px solid var(--gris1);cursor:pointer;font-size:0.82rem;display:flex;justify-content:space-between" onclick="showAttr(\'' + a.id + '\')">' + a.name + '<span style="font-size:0.7rem;color:var(--gris3)">' + a.type + '</span></div>';
     });
     html += '</div><div id="attr-detail" style="border:2px solid var(--gris2);background:var(--blanc);padding:16px"><p style="color:var(--gris3);font-size:0.82rem">Sélectionner un attribut</p></div></div>';
     container.innerHTML = html;
-    window.showAttr = function(id) {
-      var attr = attrData.find(function(a) { return a.id === id; });
-      if (!attr) return;
-      var detail = document.getElementById('attr-detail');
-      detail.innerHTML = '<h3 style="margin-bottom:16px;font-size:0.9rem">' + attr.name + ' — ' + attr.type + '</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">';
-      attr.values.forEach(function(v) {
-        detail.innerHTML += '<span style="padding:6px 12px;border:2px solid var(--encre);font-size:0.78rem;font-family:var(--font-display);font-weight:700">' + v + '</span>';
-      });
-      detail.innerHTML += '</div><input type="text" class="admin-input" placeholder="Nouvelle valeur..." style="max-width:200px;display:inline-block;margin-right:8px"><button class="btn btn-encre" onclick="showToast(\'Valeur ajoutée (démo)\')">Ajouter</button>';
-    };
   }
 
   // ---- Tab 3: Filtres ----
@@ -642,12 +651,6 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     }
     renderStockRows(false);
     document.getElementById('filter-critical') && document.getElementById('filter-critical').addEventListener('change', function(e) { renderStockRows(e.target.checked); });
-    window.downloadFakeCSV = function() {
-      var csv = 'Produit,Stock,Seuil\n';
-      productsData.forEach(function(p) { csv += '"' + p.name + '",' + p.stock + ',' + p.stockAlert + '\n'; });
-      var a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-      a.download = 'salicorne-stocks.csv'; a.click();
-    };
   }
 
   // ---- Tab 6: Avis ----
@@ -687,13 +690,14 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     var allOrders = ordersData.concat(window.SaliStore ? window.SaliStore.getOrders() : []);
     var filtered = allOrders.filter(function(o) {
       if (filterStatus && o.status !== filterStatus) return false;
-      if (filterSearch && !o.id.includes(filterSearch.toUpperCase()) && !o.customer.toLowerCase().includes(filterSearch.toLowerCase())) return false;
+      var customerStr = typeof o.customer === 'string' ? o.customer : (o.customer && o.customer.name) || '';
+      if (filterSearch && !o.id.includes(filterSearch.toUpperCase()) && !customerStr.toLowerCase().includes(filterSearch.toLowerCase())) return false;
       return true;
     });
 
     content.innerHTML = '<div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap"><h2 style="font-size:1rem;flex:1">Commandes</h2><input type="text" class="admin-input" id="order-search" placeholder="N° ou client..." style="max-width:200px"><select class="admin-select" id="order-status-filter"><option value="">Tous statuts</option>' +
-      Object.keys(STATUS_LABELS).map(function(k) { return '<option value="' + k + '">' + STATUS_LABELS[k] + '</option>'; }).join('') + '</select></div>';
-    content.innerHTML += '<div class="admin-table-wrap"><table><thead><tr><th>N° Commande</th><th>Client</th><th>Date</th><th>Produits</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="orders-tbody"></tbody></table></div>';
+      Object.keys(STATUS_LABELS).map(function(k) { return '<option value="' + k + '">' + STATUS_LABELS[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="admin-table-wrap"><table><thead><tr><th>N° Commande</th><th>Client</th><th>Date</th><th>Produits</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="orders-tbody"></tbody></table></div>';
 
     var tbody = document.getElementById('orders-tbody');
     if (!tbody) return;
@@ -754,6 +758,11 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
 
 // ===== CLIENTS =====
 (function() {
+  window.saveClientNote = function(cid) {
+    var noteVal = document.getElementById('client-note');
+    if (noteVal && window.SaliStore) { window.SaliStore.saveAdminOverride('client_note_' + cid, noteVal.value); showToast('Note enregistrée !'); }
+  };
+
   function initClients() {
     var content = document.getElementById('clients-content');
     if (!content || content.dataset.init) return;
@@ -768,8 +777,8 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
       if (!filterSearch) return true;
       return (c.firstName + ' ' + c.lastName).toLowerCase().includes(filterSearch.toLowerCase()) || c.email.toLowerCase().includes(filterSearch.toLowerCase());
     });
-    content.innerHTML = '<div style="display:flex;gap:12px;margin-bottom:16px"><h2 style="font-size:1rem;flex:1">Clients (' + filtered.length + ')</h2><input type="text" class="admin-input" id="client-search" placeholder="Rechercher nom ou email..." style="max-width:260px"></div>';
-    content.innerHTML += '<div class="admin-table-wrap"><table><thead><tr><th>Client</th><th>Email</th><th>Ville</th><th>Commandes</th><th>CA total</th><th>Membre depuis</th><th>Actions</th></tr></thead><tbody id="clients-tbody"></tbody></table></div>';
+    content.innerHTML = '<div style="display:flex;gap:12px;margin-bottom:16px"><h2 style="font-size:1rem;flex:1">Clients (' + filtered.length + ')</h2><input type="text" class="admin-input" id="client-search" placeholder="Rechercher nom ou email..." style="max-width:260px"></div>' +
+      '<div class="admin-table-wrap"><table><thead><tr><th>Client</th><th>Email</th><th>Ville</th><th>Commandes</th><th>CA total</th><th>Membre depuis</th><th>Actions</th></tr></thead><tbody id="clients-tbody"></tbody></table></div>';
     var tbody = document.getElementById('clients-tbody');
     if (!tbody) return;
     filtered.forEach(function(c) {
@@ -797,12 +806,10 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
       '<div style="border:2px solid var(--gris2);padding:12px;text-align:center"><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--vert)">' + fmt(c.totalSpent) + '</div><div style="font-size:0.7rem;color:var(--gris3)">Total dépensé</div></div>' +
       '<div style="border:2px solid var(--gris2);padding:12px;text-align:center"><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800">' + fmt(c.orderCount > 0 ? c.totalSpent / c.orderCount : 0) + '</div><div style="font-size:0.7rem;color:var(--gris3)">Panier moyen</div></div>' +
       '</div>' +
-      '<label class="admin-label">Note interne</label><textarea id="client-note" class="admin-input" rows="4" placeholder="Note sur ce client...">' + savedNote + '</textarea>' +
+      '<label class="admin-label">Note interne</label><textarea id="client-note" class="admin-input" rows="4" placeholder="Note sur ce client..."></textarea>' +
       '<button class="btn btn-encre" style="margin-top:8px" onclick="saveClientNote(\'' + c.id + '\')">Enregistrer la note</button>';
-    window.saveClientNote = function(cid) {
-      var noteVal = document.getElementById('client-note');
-      if (noteVal && window.SaliStore) { window.SaliStore.saveAdminOverride('client_note_' + cid, noteVal.value); showToast('Note enregistrée !'); }
-    };
+    var noteEl = document.getElementById('client-note');
+    if (noteEl) noteEl.value = savedNote;
     panel.classList.add('open');
   };
 
@@ -980,6 +987,15 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
 (function() {
   var PARAM_TABS = ['Général','Catalogue','Paiement','Livraison','Emails','Notifications','Intégrations'];
 
+  window.showEmailTemplate = function(name) {
+    var editor = document.getElementById('email-template-editor');
+    if (!editor) return;
+    editor.innerHTML = '<label class="admin-label">Objet</label><input type="text" class="admin-input" value="[Salicorne] ' + name + '" style="margin-bottom:12px"><label class="admin-label">Variables disponibles : <code>{{prenom}}</code> <code>{{numero_commande}}</code> <code>{{total}}</code></label>' +
+      '<div contenteditable="true" style="min-height:200px;border:2px solid var(--gris2);padding:12px;font-size:0.82rem;margin-top:8px;background:white">Bonjour {{prenom}},<br><br>Merci pour votre commande {{numero_commande}}.<br><br>L\'équipe Salicorne</div>' +
+      '<div style="margin-top:12px;border:2px solid var(--gris2);padding:16px;background:white;font-size:0.82rem"><strong>Aperçu :</strong><hr style="margin:8px 0;border-color:var(--gris2)"><div style="padding:12px;background:var(--encre);color:white;font-family:sans-serif;text-align:center;margin-bottom:12px">SALICORNE</div>Bonjour Sophie,<br><br>Merci pour votre commande SAL-001234.<br><br>L\'équipe Salicorne</div>' +
+      '<button class="btn btn-encre" style="margin-top:12px" onclick="showToast(\'Template sauvegardé (démo)\')">Enregistrer</button>';
+  };
+
   function initParametres() {
     var content = document.getElementById('parametres-content');
     if (!content || content.dataset.init) return;
@@ -1067,14 +1083,6 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
         });
         html += '</div><div id="email-template-editor"><p style="color:var(--gris3);font-size:0.82rem">Sélectionnez un template</p></div></div>';
         container.innerHTML = html;
-        window.showEmailTemplate = function(name) {
-          var editor = document.getElementById('email-template-editor');
-          if (!editor) return;
-          editor.innerHTML = '<label class="admin-label">Objet</label><input type="text" class="admin-input" value="[Salicorne] ' + name + '" style="margin-bottom:12px"><label class="admin-label">Variables disponibles : <code>{{prenom}}</code> <code>{{numero_commande}}</code> <code>{{total}}</code></label>' +
-            '<div contenteditable="true" style="min-height:200px;border:2px solid var(--gris2);padding:12px;font-size:0.82rem;margin-top:8px;background:white">Bonjour {{prenom}},<br><br>Merci pour votre commande {{numero_commande}}.<br><br>L\'équipe Salicorne</div>' +
-            '<div style="margin-top:12px;border:2px solid var(--gris2);padding:16px;background:white;font-size:0.82rem"><strong>Aperçu :</strong><hr style="margin:8px 0;border-color:var(--gris2)"><div style="padding:12px;background:var(--encre);color:white;font-family:sans-serif;text-align:center;margin-bottom:12px">SALICORNE</div>Bonjour Sophie,<br><br>Merci pour votre commande SAL-001234.<br><br>L\'équipe Salicorne</div>' +
-            '<button class="btn btn-encre" style="margin-top:12px" onclick="showToast(\'Template sauvegardé (démo)\')">Enregistrer</button>';
-        };
       } else if (idx === 5) {
         var events = ['Nouvelle commande','Stock critique','Nouvel avis client','Nouveau client','Panier abandonné (>24h)'];
         var html = '<h3 style="font-size:0.85rem;font-family:var(--font-display);text-transform:uppercase;margin-bottom:16px">Notifications admin</h3>' +
