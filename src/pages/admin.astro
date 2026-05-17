@@ -407,6 +407,715 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     recentTable.appendChild(tbody2);
   }
 })();
+
+// ===== CATALOGUE TABS =====
+(function() {
+  var tabBtns = document.querySelectorAll('[data-cat-tab]');
+  function showCatTab(idx) {
+    tabBtns.forEach(function(b) { b.classList.toggle('active', parseInt(b.dataset.catTab) === idx); });
+    renderCatTab(idx);
+  }
+  tabBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() { showCatTab(parseInt(btn.dataset.catTab)); });
+  });
+
+  function renderCatTab(idx) {
+    var container = document.getElementById('cat-tab-content');
+    if (!container) return;
+    container.innerHTML = '';
+    if (idx === 0) renderProducts(container);
+    else if (idx === 1) renderCategories(container);
+    else if (idx === 2) renderAttributes(container);
+    else if (idx === 3) renderFilters(container);
+    else if (idx === 4) renderCollections(container);
+    else if (idx === 5) renderStocks(container);
+    else if (idx === 6) renderReviews(container);
+  }
+
+  // ---- Tab 0: Produits ----
+  function renderProducts(container) {
+    var overrides = window.SaliStore ? window.SaliStore.getAdminOverrides() : {};
+    var productOverrides = overrides.products || {};
+    var html = '<div style="display:flex;gap:12px;margin-bottom:16px">';
+    html += '<input type="text" class="admin-input" placeholder="Rechercher un produit..." id="prod-search" style="max-width:280px">';
+    html += '<select class="admin-select" id="prod-cat-filter"><option value="">Toutes catégories</option>';
+    categoriesData.forEach(function(c) { html += '<option value="' + c.id + '">' + c.name + '</option>'; });
+    html += '</select>';
+    html += '<button class="btn btn-encre" onclick="showToast(\'Produit créé (démo)\')">+ Nouveau produit</button></div>';
+    html += '<div class="admin-table-wrap"><table><thead><tr><th>Produit</th><th>SKU</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="products-tbody"></tbody></table></div>';
+    container.innerHTML = html;
+
+    function renderProdsRows(filterCat, filterText) {
+      var tbody = document.getElementById('products-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      productsData.filter(function(p) {
+        if (filterCat && p.categoryId !== filterCat) return false;
+        if (filterText && !p.name.toLowerCase().includes(filterText.toLowerCase())) return false;
+        return true;
+      }).forEach(function(p) {
+        var override = productOverrides[p.slug] || {};
+        var currentStock = override.stock !== undefined ? override.stock : p.stock;
+        var currentStatus = override.status || p.status;
+        var tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.innerHTML = '<td><strong style="font-size:0.82rem">' + p.name + '</strong><br><span style="font-size:0.72rem;color:var(--gris3)">' + p.shortDescription.substring(0,50) + '…</span></td><td style="font-family:monospace;font-size:0.75rem">' + p.sku + '</td><td style="font-size:0.78rem">' + p.categoryId + '</td><td style="font-family:var(--font-display)">' + p.price + ' €</td><td style="' + (currentStock < 5 ? 'color:var(--rouge);font-weight:700' : '') + '">' + currentStock + '</td><td><span class="status status-' + currentStatus + '">' + currentStatus + '</span></td><td><button class="btn-outline-sm" onclick="openProductPanel(\'' + p.slug + '\')">Éditer</button></td>';
+        tbody.appendChild(tr);
+      });
+    }
+    renderProdsRows('','');
+    var searchEl = document.getElementById('prod-search');
+    var catFilterEl = document.getElementById('prod-cat-filter');
+    if (searchEl) searchEl.addEventListener('input', function() { renderProdsRows(catFilterEl?catFilterEl.value:'', searchEl.value); });
+    if (catFilterEl) catFilterEl.addEventListener('change', function() { renderProdsRows(catFilterEl.value, searchEl?searchEl.value:''); });
+  }
+
+  // Product slide panel
+  window.openProductPanel = function(slug) {
+    var p = productsData.find(function(pr) { return pr.slug === slug; });
+    if (!p) return;
+    var overrides = window.SaliStore ? window.SaliStore.getAdminOverrides() : {};
+    var override = (overrides.products || {})[slug] || {};
+
+    var panel = document.getElementById('slide-panel') || createPanel();
+    panel.querySelector('.slide-panel-header h3').textContent = 'Éditer : ' + p.name;
+    var body = panel.querySelector('.slide-panel-body');
+    body.innerHTML = '';
+    var fields = [
+      { id:'sp-name', label:'Nom', value: override.name || p.name, type:'text' },
+      { id:'sp-price', label:'Prix (€)', value: override.price || p.price, type:'number' },
+      { id:'sp-stock', label:'Stock', value: override.stock !== undefined ? override.stock : p.stock, type:'number' },
+      { id:'sp-short', label:'Description courte', value: override.shortDescription || p.shortDescription, type:'text' },
+      { id:'sp-sku', label:'SKU', value: p.sku, type:'text' },
+    ];
+    fields.forEach(function(f) {
+      var fg = document.createElement('div'); fg.className = 'form-group';
+      var lbl = document.createElement('label'); lbl.className = 'admin-label'; lbl.textContent = f.label;
+      var inp = document.createElement('input'); inp.id = f.id; inp.type = f.type; inp.className = 'admin-input'; inp.value = f.value;
+      fg.appendChild(lbl); fg.appendChild(inp); body.appendChild(fg);
+    });
+    var statusFg = document.createElement('div'); statusFg.className = 'form-group';
+    var statusLbl = document.createElement('label'); statusLbl.className = 'admin-label'; statusLbl.textContent = 'Statut';
+    var statusSel = document.createElement('select'); statusSel.id = 'sp-status'; statusSel.className = 'admin-select'; statusSel.style.width = '100%';
+    ['published','draft','out_of_stock'].forEach(function(s) {
+      var opt = document.createElement('option'); opt.value = s; opt.textContent = s;
+      if ((override.status || p.status) === s) opt.selected = true;
+      statusSel.appendChild(opt);
+    });
+    statusFg.appendChild(statusLbl); statusFg.appendChild(statusSel); body.appendChild(statusFg);
+
+    var saveBtn = document.createElement('button');
+    saveBtn.className = 'btn btn-encre'; saveBtn.textContent = 'Enregistrer';
+    saveBtn.style.marginTop = '16px';
+    saveBtn.addEventListener('click', function() {
+      var newOverride = {
+        name: document.getElementById('sp-name').value,
+        price: parseFloat(document.getElementById('sp-price').value),
+        stock: parseInt(document.getElementById('sp-stock').value),
+        shortDescription: document.getElementById('sp-short').value,
+        status: document.getElementById('sp-status').value,
+      };
+      if (window.SaliStore) {
+        var overrides2 = window.SaliStore.getAdminOverrides();
+        if (!overrides2.products) overrides2.products = {};
+        overrides2.products[slug] = newOverride;
+        localStorage.setItem('sali_admin_overrides', JSON.stringify(overrides2));
+      }
+      closePanel(); showToast('Produit mis à jour !'); renderProducts(document.getElementById('cat-tab-content'));
+    });
+    body.appendChild(saveBtn);
+    panel.classList.add('open');
+  };
+
+  function createPanel() {
+    var panel = document.createElement('div');
+    panel.id = 'slide-panel'; panel.className = 'slide-panel';
+    panel.innerHTML = '<div class="slide-panel-header"><h3></h3><button onclick="closePanel()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">×</button></div><div class="slide-panel-body"></div>';
+    document.body.appendChild(panel); return panel;
+  }
+  window.closePanel = function() {
+    var panel = document.getElementById('slide-panel');
+    if (panel) panel.classList.remove('open');
+  };
+
+  // ---- Tab 1: Catégories ----
+  function renderCategories(container) {
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="font-size:1rem">Catégories</h2><button class="btn btn-encre" onclick="showToast(\'Catégorie créée (démo)\')">+ Nouvelle catégorie</button></div>';
+    categoriesData.forEach(function(cat) {
+      html += '<div style="border:2px solid var(--gris2);margin-bottom:8px;background:var(--blanc)">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--gris2)"><strong style="font-size:0.9rem">' + cat.name + '</strong><div style="display:flex;gap:8px"><button class="btn-outline-sm" onclick="showToast(\'Édition catégorie (démo)\')">Éditer</button><button class="btn-outline-sm btn-danger" onclick="showToast(\'Suppression annulée (démo)\')">Supprimer</button></div></div>';
+      cat.subcategories.forEach(function(sub) {
+        html += '<div style="padding:8px 16px 8px 32px;font-size:0.82rem;color:var(--encre2);border-bottom:1px solid var(--gris1)">' + sub.name + '</div>';
+      });
+      html += '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  // ---- Tab 2: Attributs ----
+  function renderAttributes(container) {
+    var html = '<h2 style="font-size:1rem;margin-bottom:16px">Attributs & Variantes</h2><div style="display:grid;grid-template-columns:240px 1fr;gap:16px">';
+    html += '<div style="border:2px solid var(--gris2);background:var(--blanc)" id="attr-list">';
+    var attrData = [
+      {id:'taille',name:'Taille',type:'text-button',values:['XS','S','M','L','XL','XXL']},
+      {id:'couleur',name:'Couleur',type:'swatch',values:['Naturel','Encre','Vermillon','Forêt','Écru','Terracotta','Ardoise','Ambre']},
+      {id:'matiere',name:'Matière',type:'select',values:['Lin','Coton bio','Laine','Chanvre','Cuir naturel','Résine','Grès','Faïence']},
+      {id:'finition',name:'Finition',type:'text-button',values:['Mat','Brillant','Satiné','Brut']},
+    ];
+    attrData.forEach(function(a) {
+      html += '<div style="padding:12px 16px;border-bottom:1px solid var(--gris1);cursor:pointer;font-size:0.82rem;display:flex;justify-content:space-between" onclick="showAttr(\'' + a.id + '\')">' + a.name + '<span style="font-size:0.7rem;color:var(--gris3)">' + a.type + '</span></div>';
+    });
+    html += '</div><div id="attr-detail" style="border:2px solid var(--gris2);background:var(--blanc);padding:16px"><p style="color:var(--gris3);font-size:0.82rem">Sélectionner un attribut</p></div></div>';
+    container.innerHTML = html;
+    window.showAttr = function(id) {
+      var attr = attrData.find(function(a) { return a.id === id; });
+      if (!attr) return;
+      var detail = document.getElementById('attr-detail');
+      detail.innerHTML = '<h3 style="margin-bottom:16px;font-size:0.9rem">' + attr.name + ' — ' + attr.type + '</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">';
+      attr.values.forEach(function(v) {
+        detail.innerHTML += '<span style="padding:6px 12px;border:2px solid var(--encre);font-size:0.78rem;font-family:var(--font-display);font-weight:700">' + v + '</span>';
+      });
+      detail.innerHTML += '</div><input type="text" class="admin-input" placeholder="Nouvelle valeur..." style="max-width:200px;display:inline-block;margin-right:8px"><button class="btn btn-encre" onclick="showToast(\'Valeur ajoutée (démo)\')">Ajouter</button>';
+    };
+  }
+
+  // ---- Tab 3: Filtres ----
+  function renderFilters(container) {
+    var filtersConfig = [
+      {name:'Catégories',type:'checkbox',visible:true},
+      {name:'Prix',type:'range',visible:true},
+      {name:'Matière',type:'checkbox',visible:true},
+      {name:'Disponibilité',type:'checkbox',visible:true},
+      {name:'Couleur',type:'swatch',visible:false},
+      {name:'Finition',type:'select',visible:false},
+    ];
+    var html = '<h2 style="font-size:1rem;margin-bottom:16px">Filtres catalogue</h2><div style="border:2px solid var(--gris2);background:var(--blanc)">';
+    filtersConfig.forEach(function(f,i) {
+      html += '<div style="display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:1px solid var(--gris1)">';
+      html += '<span style="font-size:1rem;color:var(--gris3);cursor:move">⠿</span>';
+      html += '<span style="flex:1;font-size:0.82rem;font-weight:600">' + f.name + '</span>';
+      html += '<span style="font-size:0.72rem;color:var(--gris3)">' + f.type + '</span>';
+      html += '<label class="toggle-wrap"><input type="checkbox" class="toggle"' + (f.visible?' checked':'') + '><span>' + (f.visible?'Visible':'Masqué') + '</span></label>';
+      html += '</div>';
+    });
+    html += '</div><button class="btn btn-encre" style="margin-top:16px" onclick="showToast(\'Ordre sauvegardé (démo)\')">Enregistrer l\'ordre</button>';
+    container.innerHTML = html;
+  }
+
+  // ---- Tab 4: Collections ----
+  function renderCollections(container) {
+    var collections = [
+      {name:'Été 2026', count:8, active:true},
+      {name:'Essentiels Atelier', count:12, active:true},
+      {name:'Cadeaux < 50 €', count:6, active:true},
+      {name:'Nouveautés', count:4, active:false},
+    ];
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="font-size:1rem">Collections</h2><button class="btn btn-encre" onclick="showToast(\'Collection créée (démo)\')">+ Nouvelle collection</button></div>';
+    collections.forEach(function(c) {
+      html += '<div style="border:2px solid var(--gris2);padding:16px;background:var(--blanc);margin-bottom:8px;display:flex;align-items:center;gap:16px">';
+      html += '<div style="flex:1"><strong style="font-size:0.9rem">' + c.name + '</strong><div style="font-size:0.78rem;color:var(--gris3);margin-top:4px">' + c.count + ' produits</div></div>';
+      html += '<span class="status ' + (c.active?'status-published':'status-draft') + '">' + (c.active?'Active':'Inactive') + '</span>';
+      html += '<button class="btn-outline-sm" onclick="showToast(\'Édition collection (démo)\')">Éditer</button></div>';
+    });
+    container.innerHTML = html;
+  }
+
+  // ---- Tab 5: Stocks ----
+  function renderStocks(container) {
+    var html = '<div style="display:flex;gap:12px;margin-bottom:16px;align-items:center">';
+    html += '<h2 style="font-size:1rem;flex:1">Gestion des stocks</h2>';
+    html += '<label style="font-size:0.82rem;display:flex;align-items:center;gap:8px"><input type="checkbox" id="filter-critical"> Stock critique uniquement</label>';
+    html += '<button class="btn btn-encre" onclick="downloadFakeCSV()">Exporter CSV</button></div>';
+    html += '<div class="admin-table-wrap"><table><thead><tr><th>Produit</th><th>Stock global</th><th>Seuil alerte</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="stocks-tbody"></tbody></table></div>';
+    container.innerHTML = html;
+
+    function renderStockRows(criticalOnly) {
+      var tbody = document.getElementById('stocks-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      productsData.filter(function(p) { return !criticalOnly || p.stock <= p.stockAlert; }).forEach(function(p) {
+        var critical = p.stock <= p.stockAlert;
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + p.name + '</td><td style="' + (critical?'color:var(--rouge);font-weight:700':'') + '">' + p.stock + '</td><td>' + p.stockAlert + '</td><td><span class="status ' + (critical?'status-pending':'status-published') + '">' + (critical?'Critique':'OK') + '</span></td><td><input type="number" value="' + p.stockAlert + '" style="width:60px;border:1px solid var(--gris2);padding:4px;font-size:0.78rem" onchange="showToast(\'Seuil mis à jour (démo)\')"></td>';
+        tbody.appendChild(tr);
+      });
+    }
+    renderStockRows(false);
+    document.getElementById('filter-critical') && document.getElementById('filter-critical').addEventListener('change', function(e) { renderStockRows(e.target.checked); });
+    window.downloadFakeCSV = function() {
+      var csv = 'Produit,Stock,Seuil\n';
+      productsData.forEach(function(p) { csv += '"' + p.name + '",' + p.stock + ',' + p.stockAlert + '\n'; });
+      var a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'salicorne-stocks.csv'; a.click();
+    };
+  }
+
+  // ---- Tab 6: Avis ----
+  function renderReviews(container) {
+    var hardcodedReviews = [
+      { product:'Bol Tenmoku', author:'Marie L.', rating:5, excerpt:'Magnifique bol, très bien emballé.', date:'2026-05-01', status:'approved' },
+      { product:'Robe Lin Naturel', author:'Camille R.', rating:4, excerpt:'Très belle robe, tombé parfait.', date:'2026-04-28', status:'approved' },
+      { product:'Bague Résine Ambre', author:'Julien M.', rating:5, excerpt:'Superbe qualité, cadeau parfait.', date:'2026-04-20', status:'pending' },
+      { product:'Vase Grès Sigillé', author:'Sophie T.', rating:3, excerpt:'Joli mais livraison longue.', date:'2026-04-15', status:'pending' },
+    ];
+    var html = '<h2 style="font-size:1rem;margin-bottom:16px">Avis clients</h2><div class="admin-table-wrap"><table><thead><tr><th>Produit</th><th>Auteur</th><th>Note</th><th>Extrait</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
+    hardcodedReviews.forEach(function(r) {
+      html += '<tr><td style="font-size:0.82rem">' + r.product + '</td><td style="font-size:0.82rem">' + r.author + '</td><td style="color:#C4A832">' + '★'.repeat(r.rating) + '</td><td style="font-size:0.78rem;max-width:200px">' + r.excerpt + '</td><td style="font-size:0.78rem">' + r.date + '</td><td><span class="status status-' + (r.status==='approved'?'published':'pending') + '">' + r.status + '</span></td><td style="display:flex;gap:4px"><button class="btn-outline-sm" onclick="showToast(\'Avis approuvé\')">✓</button><button class="btn-outline-sm btn-danger" onclick="showToast(\'Avis rejeté\')">×</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+  }
+
+  // Init
+  renderProducts(document.getElementById('cat-tab-content'));
+})();
+
+// ===== COMMANDES =====
+(function() {
+  var STATUS_LABELS = { pending:'En attente', preparing:'En préparation', shipped:'Expédiée', delivered:'Livrée', cancelled:'Annulée' };
+
+  function initCommandes() {
+    var content = document.getElementById('commandes-content');
+    if (!content || content.dataset.init) return;
+    content.dataset.init = '1';
+    renderCommandes();
+  }
+
+  function renderCommandes(filterStatus, filterSearch) {
+    var content = document.getElementById('commandes-content');
+    if (!content) return;
+    var allOrders = ordersData.concat(window.SaliStore ? window.SaliStore.getOrders() : []);
+    var filtered = allOrders.filter(function(o) {
+      if (filterStatus && o.status !== filterStatus) return false;
+      if (filterSearch && !o.id.includes(filterSearch.toUpperCase()) && !o.customer.toLowerCase().includes(filterSearch.toLowerCase())) return false;
+      return true;
+    });
+
+    content.innerHTML = '<div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap"><h2 style="font-size:1rem;flex:1">Commandes</h2><input type="text" class="admin-input" id="order-search" placeholder="N° ou client..." style="max-width:200px"><select class="admin-select" id="order-status-filter"><option value="">Tous statuts</option>' +
+      Object.keys(STATUS_LABELS).map(function(k) { return '<option value="' + k + '">' + STATUS_LABELS[k] + '</option>'; }).join('') + '</select></div>';
+    content.innerHTML += '<div class="admin-table-wrap"><table><thead><tr><th>N° Commande</th><th>Client</th><th>Date</th><th>Produits</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="orders-tbody"></tbody></table></div>';
+
+    var tbody = document.getElementById('orders-tbody');
+    if (!tbody) return;
+    filtered.forEach(function(o) {
+      var tr = document.createElement('tr');
+      var itemCount = o.items ? o.items.length : 0;
+      tr.innerHTML = '<td style="font-family:var(--font-display);font-size:0.78rem;font-weight:700">' + o.id + '</td><td style="font-size:0.82rem">' + (o.customer || (o.customer && o.customer.name) || '—') + '</td><td style="font-size:0.78rem">' + o.date + '</td><td style="font-size:0.78rem">' + itemCount + ' article(s)</td><td style="font-family:var(--font-display);font-weight:700">' + fmt(o.total) + '</td><td style="font-size:0.78rem">' + (o.paymentMode || o.payment?.mode || '—') + '</td><td><span class="status status-' + o.status + '">' + (STATUS_LABELS[o.status] || o.status) + '</span></td><td><button class="btn-outline-sm" onclick="openOrderPanel(\'' + o.id + '\')">Détail</button></td>';
+      tbody.appendChild(tr);
+    });
+
+    var orderSearch = document.getElementById('order-search');
+    var orderFilter = document.getElementById('order-status-filter');
+    if (orderSearch) orderSearch.addEventListener('input', function() { renderCommandes(orderFilter?orderFilter.value:'', orderSearch.value); });
+    if (orderFilter) orderFilter.addEventListener('change', function() { renderCommandes(orderFilter.value, orderSearch?orderSearch.value:''); });
+  }
+
+  window.openOrderPanel = function(orderId) {
+    var allOrders = ordersData.concat(window.SaliStore ? window.SaliStore.getOrders() : []);
+    var o = allOrders.find(function(or) { return or.id === orderId; });
+    if (!o) return;
+    var panel = document.getElementById('slide-panel') || (window.createPanel && window.createPanel()) || document.createElement('div');
+    if (!document.getElementById('slide-panel')) document.body.appendChild(panel);
+    panel.id = 'slide-panel'; panel.className = 'slide-panel';
+    if (!panel.querySelector('.slide-panel-header')) {
+      panel.innerHTML = '<div class="slide-panel-header"><h3></h3><button onclick="closePanel()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">×</button></div><div class="slide-panel-body"></div>';
+    }
+    panel.querySelector('.slide-panel-header h3').textContent = 'Commande ' + o.id;
+    var body = panel.querySelector('.slide-panel-body');
+    var items = o.items || [];
+    var timeline = ['Reçue','En préparation','Expédiée','Livrée'];
+    var statusIdx = {pending:0,preparing:1,shipped:2,delivered:3}[o.status] || 0;
+    var html = '<div style="display:flex;gap:0;margin-bottom:24px">';
+    timeline.forEach(function(step,i) {
+      html += '<div style="flex:1;padding:8px;text-align:center;font-size:0.72rem;font-family:var(--font-display);background:' + (i<=statusIdx?'var(--vert)':'var(--gris1)') + ';color:' + (i<=statusIdx?'white':'var(--gris3)') + ';border-right:2px solid var(--blanc)">' + step + '</div>';
+    });
+    html += '</div>';
+    html += '<h4 style="margin-bottom:8px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em">Articles</h4>';
+    items.forEach(function(item) {
+      html += '<div style="display:flex;justify-content:space-between;font-size:0.82rem;padding:8px 0;border-bottom:1px solid var(--gris1)">' +
+        '<span>' + (item.name || item.slug) + (item.variant ? ' (' + item.variant + ')' : '') + ' ×' + item.qty + '</span>' +
+        '<span style="font-family:var(--font-display);font-weight:700">' + fmt(item.price * item.qty) + '</span></div>';
+    });
+    html += '<div style="margin-top:16px;font-size:0.82rem"><strong>Total : ' + fmt(o.total) + '</strong></div>';
+    html += '<div style="margin-top:16px"><label class="admin-label">Changer le statut</label><select class="admin-select" id="order-status-change" style="width:100%">';
+    Object.keys(STATUS_LABELS).forEach(function(k) {
+      html += '<option value="' + k + '"' + (o.status === k ? ' selected' : '') + '>' + STATUS_LABELS[k] + '</option>';
+    });
+    html += '</select><button class="btn btn-encre" style="margin-top:8px" onclick="showToast(\'Statut mis à jour (démo)\');closePanel()">Mettre à jour</button></div>';
+    html += '<div style="display:flex;gap:8px;margin-top:24px">';
+    html += '<button class="btn-outline-sm" onclick="showToast(\'Impression bon livraison (démo)\')">Imprimer bon</button>';
+    html += '<button class="btn-outline-sm btn-danger" onclick="showToast(\'Remboursement initié (démo)\')">Rembourser</button></div>';
+    body.innerHTML = html;
+    panel.classList.add('open');
+  };
+
+  document.querySelector('[data-section="commandes"]') && document.querySelector('[data-section="commandes"]').addEventListener('click', initCommandes);
+})();
+
+// ===== CLIENTS =====
+(function() {
+  function initClients() {
+    var content = document.getElementById('clients-content');
+    if (!content || content.dataset.init) return;
+    content.dataset.init = '1';
+    renderClients();
+  }
+
+  function renderClients(filterSearch) {
+    var content = document.getElementById('clients-content');
+    if (!content) return;
+    var filtered = customersData.filter(function(c) {
+      if (!filterSearch) return true;
+      return (c.firstName + ' ' + c.lastName).toLowerCase().includes(filterSearch.toLowerCase()) || c.email.toLowerCase().includes(filterSearch.toLowerCase());
+    });
+    content.innerHTML = '<div style="display:flex;gap:12px;margin-bottom:16px"><h2 style="font-size:1rem;flex:1">Clients (' + filtered.length + ')</h2><input type="text" class="admin-input" id="client-search" placeholder="Rechercher nom ou email..." style="max-width:260px"></div>';
+    content.innerHTML += '<div class="admin-table-wrap"><table><thead><tr><th>Client</th><th>Email</th><th>Ville</th><th>Commandes</th><th>CA total</th><th>Membre depuis</th><th>Actions</th></tr></thead><tbody id="clients-tbody"></tbody></table></div>';
+    var tbody = document.getElementById('clients-tbody');
+    if (!tbody) return;
+    filtered.forEach(function(c) {
+      var tr = document.createElement('tr');
+      var initials = c.firstName[0] + c.lastName[0];
+      tr.innerHTML = '<td><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:var(--encre);color:var(--blanc);font-family:var(--font-display);font-weight:700;font-size:0.72rem;display:flex;align-items:center;justify-content:center">' + initials + '</div><span style="font-size:0.82rem;font-weight:600">' + c.firstName + ' ' + c.lastName + '</span></div></td><td style="font-size:0.78rem">' + c.email + '</td><td style="font-size:0.78rem">' + c.city + '</td><td style="font-family:var(--font-display);font-weight:700">' + c.orderCount + '</td><td style="font-family:var(--font-display);font-weight:700;color:var(--vert)">' + fmt(c.totalSpent) + '</td><td style="font-size:0.78rem">' + new Date(c.createdAt).toLocaleDateString('fr-FR') + '</td><td><button class="btn-outline-sm" onclick="openClientPanel(\'' + c.id + '\')">Fiche</button></td>';
+      tbody.appendChild(tr);
+    });
+    var cs = document.getElementById('client-search');
+    if (cs) cs.addEventListener('input', function() { renderClients(cs.value); });
+  }
+
+  window.openClientPanel = function(id) {
+    var c = customersData.find(function(cu) { return cu.id === id; });
+    if (!c) return;
+    var panel = document.getElementById('slide-panel');
+    if (!panel) { panel = document.createElement('div'); panel.id='slide-panel';panel.className='slide-panel';panel.innerHTML='<div class="slide-panel-header"><h3></h3><button onclick="closePanel()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">×</button></div><div class="slide-panel-body"></div>';document.body.appendChild(panel); }
+    panel.querySelector('.slide-panel-header h3').textContent = c.firstName + ' ' + c.lastName;
+    var body = panel.querySelector('.slide-panel-body');
+    var noteKey = 'client_note_' + c.id;
+    var savedNote = window.SaliStore ? (window.SaliStore.getAdminOverrides()[noteKey] || '') : '';
+    body.innerHTML = '<div style="display:flex;gap:16px;margin-bottom:24px"><div style="width:56px;height:56px;border-radius:50%;background:var(--encre);color:var(--blanc);font-family:var(--font-display);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center">' + c.firstName[0]+c.lastName[0] + '</div><div><strong>' + c.firstName + ' ' + c.lastName + '</strong><div style="font-size:0.8rem;color:var(--gris3)">' + c.email + '</div><div style="font-size:0.8rem;color:var(--gris3)">' + c.city + ', ' + c.zip + '</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:24px">' +
+      '<div style="border:2px solid var(--gris2);padding:12px;text-align:center"><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800">' + c.orderCount + '</div><div style="font-size:0.7rem;color:var(--gris3)">Commandes</div></div>' +
+      '<div style="border:2px solid var(--gris2);padding:12px;text-align:center"><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--vert)">' + fmt(c.totalSpent) + '</div><div style="font-size:0.7rem;color:var(--gris3)">Total dépensé</div></div>' +
+      '<div style="border:2px solid var(--gris2);padding:12px;text-align:center"><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800">' + fmt(c.orderCount > 0 ? c.totalSpent / c.orderCount : 0) + '</div><div style="font-size:0.7rem;color:var(--gris3)">Panier moyen</div></div>' +
+      '</div>' +
+      '<label class="admin-label">Note interne</label><textarea id="client-note" class="admin-input" rows="4" placeholder="Note sur ce client...">' + savedNote + '</textarea>' +
+      '<button class="btn btn-encre" style="margin-top:8px" onclick="saveClientNote(\'' + c.id + '\')">Enregistrer la note</button>';
+    window.saveClientNote = function(cid) {
+      var noteVal = document.getElementById('client-note');
+      if (noteVal && window.SaliStore) { window.SaliStore.saveAdminOverride('client_note_' + cid, noteVal.value); showToast('Note enregistrée !'); }
+    };
+    panel.classList.add('open');
+  };
+
+  document.querySelector('[data-section="clients"]') && document.querySelector('[data-section="clients"]').addEventListener('click', initClients);
+})();
+
+// ===== BLOG =====
+(function() {
+  function initBlog() {
+    var content = document.getElementById('blog-content');
+    if (!content || content.dataset.init) return;
+    content.dataset.init = '1';
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="font-size:1rem">Articles</h2><button class="btn btn-encre" onclick="openBlogEditor(null)">+ Nouvel article</button></div>';
+    html += '<div class="admin-table-wrap"><table><thead><tr><th>Titre</th><th>Catégorie</th><th>Auteur</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
+    blogsData.forEach(function(a) {
+      html += '<tr><td style="font-size:0.82rem;font-weight:600">' + a.title + '</td><td style="font-size:0.78rem">' + a.category + '</td><td style="font-size:0.78rem">' + a.author + '</td><td style="font-size:0.78rem">' + a.date + '</td><td><span class="status status-' + (a.status==='published'?'published':'draft') + '">' + a.status + '</span></td><td><button class="btn-outline-sm" onclick="openBlogEditor(\'' + a.slug + '\')">Éditer</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    content.innerHTML = html;
+  }
+
+  window.openBlogEditor = function(slug) {
+    var article = slug ? blogsData.find(function(a) { return a.slug === slug; }) : null;
+    var panel = document.getElementById('slide-panel');
+    if (!panel) { panel = document.createElement('div'); panel.id='slide-panel';panel.className='slide-panel';panel.innerHTML='<div class="slide-panel-header"><h3></h3><button onclick="closePanel()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">×</button></div><div class="slide-panel-body"></div>';document.body.appendChild(panel); }
+    panel.querySelector('.slide-panel-header h3').textContent = article ? 'Éditer : ' + article.title : 'Nouvel article';
+    var body = panel.querySelector('.slide-panel-body');
+    body.innerHTML = '<div class="form-group"><label class="admin-label">Titre</label><input type="text" class="admin-input" id="blog-title" value="' + (article ? article.title : '') + '"></div>' +
+      '<div class="form-group"><label class="admin-label">Catégorie</label><select class="admin-select" id="blog-cat" style="width:100%"><option>Artisanat</option><option>Créations</option><option>Mode</option><option>Atelier</option><option>Soins</option></select></div>' +
+      '<div class="form-group"><label class="admin-label">Extrait</label><textarea class="admin-input" rows="3" id="blog-excerpt">' + (article ? article.excerpt : '') + '</textarea></div>' +
+      '<div class="form-group"><label class="admin-label">Corps de l\'article</label>' +
+      '<div style="border:2px solid var(--gris2);margin-bottom:8px;padding:6px;display:flex;gap:4px;background:var(--gris1)">' +
+      ['Gras','Italique','H2','H3','Lien','Citation','Liste'].map(function(t) { return '<button class="btn-outline-sm" onclick="showToast(\'' + t + ' (démo)\')">' + t + '</button>'; }).join('') +
+      '</div><div contenteditable="true" id="blog-body" style="min-height:200px;border:2px solid var(--gris2);padding:12px;font-size:0.875rem;outline:none">' + (article ? article.body.map(function(b) { return '<p>' + (Array.isArray(b.content) ? b.content.join(' ') : b.content) + '</p>'; }).join('') : '') + '</div></div>' +
+      '<div class="form-group"><label class="admin-label">Statut</label><select class="admin-select" id="blog-status" style="width:100%"><option value="published"' + (article && article.status==='published'?' selected':'') + '>Publié</option><option value="draft"' + (article && article.status!=='published'?' selected':'') + '>Brouillon</option></select></div>' +
+      '<button class="btn btn-encre" onclick="showToast(\'Article sauvegardé (démo)\');closePanel()">Enregistrer</button>' +
+      '<button class="btn-outline-sm" onclick="showToast(\'Aperçu (démo)\')" style="margin-left:8px">Aperçu</button>';
+    panel.classList.add('open');
+  };
+
+  document.querySelector('[data-section="blog"]') && document.querySelector('[data-section="blog"]').addEventListener('click', initBlog);
+})();
+
+// ===== MARKETING =====
+(function() {
+  function initMarketing() {
+    var content = document.getElementById('marketing-content');
+    if (!content || content.dataset.init) return;
+    content.dataset.init = '1';
+    var html = '<div class="admin-tabs" id="marketing-tabs">';
+    ['Codes promo','Bannière topbar','Emailings','Promotions produits'].forEach(function(t,i) {
+      html += '<button class="admin-tab' + (i===0?' active':'') + '" data-mkt-tab="' + i + '">' + t + '</button>';
+    });
+    html += '</div><div id="mkt-tab-content"></div>';
+    content.innerHTML = html;
+
+    function renderMktTab(idx) {
+      var mktContent = document.getElementById('mkt-tab-content');
+      if (!mktContent) return;
+      if (idx === 0) {
+        // Codes promo
+        var codes = [
+          { code:'SALI10', type:'%', value:10, uses:24, expiry:'2026-12-31', active:true },
+          { code:'SALI15', type:'%', value:15, uses:8, expiry:'2026-06-30', active:true },
+          { code:'VELLFREE', type:'livraison', value:0, uses:12, expiry:'2026-12-31', active:true },
+        ];
+        var h = '<div style="display:flex;justify-content:space-between;margin-bottom:16px"><h3 style="font-size:0.9rem">Codes promo</h3><button class="btn btn-encre" onclick="showToast(\'Code créé (démo)\')">+ Créer un code</button></div>';
+        h += '<div class="admin-table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Valeur</th><th>Utilisations</th><th>Expiration</th><th>Actif</th></tr></thead><tbody>';
+        codes.forEach(function(c) {
+          h += '<tr><td style="font-family:monospace;font-weight:700">' + c.code + '</td><td>' + c.type + '</td><td>' + (c.type==='%' ? c.value+'%' : 'Livraison offerte') + '</td><td>' + c.uses + '</td><td>' + c.expiry + '</td><td><input type="checkbox" class="toggle"' + (c.active?' checked':'') + ' onchange="showToast(\'Statut mis à jour\')"></td></tr>';
+        });
+        h += '</tbody></table></div>';
+        mktContent.innerHTML = h;
+      } else if (idx === 1) {
+        // Topbar
+        var stored = localStorage.getItem('sali_topbar');
+        var tb = stored ? JSON.parse(stored) : settingsData.topbar;
+        mktContent.innerHTML = '<h3 style="font-size:0.9rem;margin-bottom:16px">Bannière promotionnelle</h3><div class="form-group"><label class="admin-label">Texte</label><textarea class="admin-input" id="topbar-text" rows="2">' + tb.text + '</textarea></div><div class="form-group"><label class="admin-label">Couleur de fond</label><input type="color" id="topbar-color" value="' + tb.color + '" style="height:36px;cursor:pointer"></div><div class="form-group"><label class="toggle-wrap"><input type="checkbox" class="toggle" id="topbar-active"' + (tb.active?' checked':'') + '><span>Bannière active</span></label></div><button class="btn btn-encre" id="topbar-save">Enregistrer</button>';
+        document.getElementById('topbar-save') && document.getElementById('topbar-save').addEventListener('click', function() {
+          var newTb = { text: document.getElementById('topbar-text').value, color: document.getElementById('topbar-color').value, active: document.getElementById('topbar-active').checked };
+          localStorage.setItem('sali_topbar', JSON.stringify(newTb));
+          showToast('Bannière mise à jour ! (rechargez la page d\'accueil pour voir)');
+        });
+      } else if (idx === 2) {
+        // Emailings
+        var templates = ['Bienvenue','Nouveautés','Promo','Relance panier abandonné'];
+        mktContent.innerHTML = '<h3 style="font-size:0.9rem;margin-bottom:16px">Emailings simulés</h3><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px">' +
+          templates.map(function(t) { return '<button class="btn-outline-sm" style="padding:12px;justify-content:center" onclick="showToast(\'Template \'' + t + ' sélectionné (démo)\')">' + t + '</button>'; }).join('') +
+          '</div><div style="border:2px solid var(--gris2);padding:16px;background:var(--gris1);font-size:0.82rem;margin-bottom:16px">Destinataires test : sophie.martin@email.fr · j.dupont@mail.com · c.benoit@gmail.fr</div><button class="btn btn-encre" onclick="showEmailSending()">Envoyer le test</button><div id="email-sending-result"></div>';
+        window.showEmailSending = function() {
+          var r = document.getElementById('email-sending-result');
+          if (r) { r.innerHTML = '<div class="spinner" style="margin:16px auto"></div>'; }
+          setTimeout(function() { if (r) r.innerHTML = '<div style="color:var(--vert);font-size:0.82rem;margin-top:12px">✓ Email envoyé à 3 destinataires</div>'; }, 1500);
+        };
+      } else if (idx === 3) {
+        // Promos produits
+        mktContent.innerHTML = '<h3 style="font-size:0.9rem;margin-bottom:16px">Promotions produits</h3><p style="font-size:0.82rem;color:var(--gris3);margin-bottom:16px">Sélectionnez des produits et appliquez une remise. Les prix barrés s\'affichent sur le front.</p><div style="display:grid;grid-template-columns:1fr 200px;gap:16px;margin-bottom:16px">' +
+          '<div style="border:2px solid var(--gris2);max-height:240px;overflow-y:auto">' +
+          productsData.slice(0,8).map(function(p) { return '<label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--gris1);font-size:0.78rem;cursor:pointer"><input type="checkbox" style="accent-color:var(--rouge)"> ' + p.name + ' — ' + p.price + ' €</label>'; }).join('') +
+          '</div><div style="border:2px solid var(--gris2);padding:16px"><label class="admin-label">Remise (%)</label><input type="number" class="admin-input" value="15" min="1" max="80"><label class="admin-label" style="margin-top:12px">Début</label><input type="date" class="admin-input"><label class="admin-label" style="margin-top:12px">Fin</label><input type="date" class="admin-input"></div></div>' +
+          '<button class="btn btn-encre" onclick="showToast(\'Promotion appliquée (démo)\')">Appliquer la promotion</button>';
+      }
+    }
+
+    document.querySelectorAll('[data-mkt-tab]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('[data-mkt-tab]').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderMktTab(parseInt(btn.dataset.mktTab));
+      });
+    });
+    renderMktTab(0);
+  }
+  document.querySelector('[data-section="marketing"]') && document.querySelector('[data-section="marketing"]').addEventListener('click', initMarketing);
+})();
+
+// ===== SEO =====
+(function() {
+  var PAGES = ['Accueil (/)','Catalogue (/catalogue)','Atelier (/atelier)','Blog (/blog)','Contact (/contact)'];
+  var seoData = {};
+  PAGES.forEach(function(p) { seoData[p] = { title: 'Boutique Salicorne — ' + p.split(' ')[0], desc: 'Créations artisanales faites main à Rochefort, Charente-Maritime.', noindex: false, canonical: '', score: Math.floor(60 + Math.random()*35) }; });
+
+  function initSEO() {
+    var content = document.getElementById('seo-content');
+    if (!content || content.dataset.init) return;
+    content.dataset.init = '1';
+    var selectedPage = PAGES[0];
+    var d = seoData[selectedPage];
+    content.innerHTML = '<div style="display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start">' +
+      '<div><label class="admin-label">Page</label><select class="admin-select" id="seo-page-select" style="width:100%">' + PAGES.map(function(p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
+      '<div id="seo-fields"></div></div>' +
+      '<div id="seo-preview" style="margin-top:24px"></div>';
+
+    function renderSEOFields(page) {
+      var d = seoData[page];
+      var fields = document.getElementById('seo-fields');
+      var preview = document.getElementById('seo-preview');
+      if (!fields) return;
+      fields.innerHTML = '<div class="form-group"><label class="admin-label">Meta title <span id="title-count" style="font-weight:400;color:var(--gris3)">' + d.title.length + '/60</span></label><input type="text" class="admin-input" id="seo-title" value="' + d.title + '" maxlength="70"></div>' +
+        '<div class="form-group"><label class="admin-label">Meta description <span id="desc-count" style="font-weight:400;color:var(--gris3)">' + d.desc.length + '/160</span></label><textarea class="admin-input" id="seo-desc" rows="3" maxlength="200">' + d.desc + '</textarea></div>' +
+        '<div class="form-group"><label class="toggle-wrap"><input type="checkbox" class="toggle" id="seo-noindex"' + (d.noindex?' checked':'') + '><span>Exclure du référencement (noindex)</span></label></div>' +
+        '<div style="padding:16px;background:var(--gris1);border:2px solid var(--gris2);margin-top:16px"><div style="display:flex;align-items:center;gap:16px"><div style="position:relative;width:70px;height:70px"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="15.9" stroke="var(--gris2)" stroke-width="3.8"/><circle cx="18" cy="18" r="15.9" stroke="var(--rouge)" stroke-width="3.8" stroke-dasharray="' + d.score + ' 100" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg><div class="seo-gauge-num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:1.1rem">' + d.score + '</div></div>' +
+        '<div style="flex:1"><div style="font-family:var(--font-display);font-weight:700;font-size:0.82rem;margin-bottom:6px">Score SEO</div>' +
+        ['Meta title renseigné','Structure H1 présente','Images avec alt'].map(function(item) { return '<div style="font-size:0.72rem;color:var(--vert)">✓ ' + item + '</div>'; }).join('') +
+        ['Meta description trop courte','Pas de données structurées'].map(function(item) { return '<div style="font-size:0.72rem;color:var(--rouge)">✗ ' + item + '</div>'; }).join('') +
+        '</div></div></div>';
+
+      // SERP preview
+      var titleEl = document.getElementById('seo-title');
+      var descEl = document.getElementById('seo-desc');
+      var titleCount = document.getElementById('title-count');
+      var descCount = document.getElementById('desc-count');
+      function updatePreview() {
+        var t = titleEl ? titleEl.value : d.title;
+        var de = descEl ? descEl.value : d.desc;
+        if (titleCount) { titleCount.textContent = t.length + '/60'; titleCount.style.color = t.length > 60 ? 'var(--rouge)' : 'var(--gris3)'; }
+        if (descCount) { descCount.textContent = de.length + '/160'; descCount.style.color = de.length > 160 ? 'var(--rouge)' : 'var(--gris3)'; }
+        if (preview) {
+          preview.innerHTML = '<h4 style="font-size:0.78rem;text-transform:uppercase;margin-bottom:12px;font-family:var(--font-display)">Prévisualisation SERP</h4><div style="border:2px solid var(--gris2);padding:16px;background:white;max-width:600px"><div style="font-size:0.75rem;color:var(--gris3)">boutique-salicorne.netlify.app</div><div style="font-size:1.1rem;color:#1a0dab;font-weight:400;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + t + '</div><div style="font-size:0.82rem;color:var(--encre2);line-height:1.5">' + de + '</div></div>';
+        }
+      }
+      if (titleEl) titleEl.addEventListener('input', updatePreview);
+      if (descEl) descEl.addEventListener('input', updatePreview);
+      updatePreview();
+    }
+
+    renderSEOFields(selectedPage);
+    var pageSelect = document.getElementById('seo-page-select');
+    if (pageSelect) pageSelect.addEventListener('change', function() { renderSEOFields(pageSelect.value); });
+  }
+  document.querySelector('[data-section="seo"]') && document.querySelector('[data-section="seo"]').addEventListener('click', initSEO);
+})();
+
+// ===== PARAMÈTRES =====
+(function() {
+  var PARAM_TABS = ['Général','Catalogue','Paiement','Livraison','Emails','Notifications','Intégrations'];
+
+  function initParametres() {
+    var content = document.getElementById('parametres-content');
+    if (!content || content.dataset.init) return;
+    content.dataset.init = '1';
+    var html = '<div class="admin-tabs" id="param-tabs">';
+    PARAM_TABS.forEach(function(t,i) {
+      html += '<button class="admin-tab' + (i===0?' active':'') + '" data-param-tab="' + i + '">' + t + '</button>';
+    });
+    html += '</div><div id="param-tab-content"></div>';
+    content.innerHTML = html;
+
+    function renderParamTab(idx) {
+      var container = document.getElementById('param-tab-content');
+      if (!container) return;
+      var s = settingsData;
+      if (idx === 0) {
+        container.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px">' +
+          ['name:Nom de la boutique:' + s.name, 'tagline:Slogan:' + s.tagline, 'email:Email de contact:' + s.email, 'phone:Téléphone:' + s.phone, 'address:Adresse:' + s.address, 'city:Ville:' + s.city + '|zip:Code postal:' + s.zip].map(function(f) {
+            if (f.includes('|')) return f.split('|').map(function(ff) { var p = ff.split(':'); return '<div class="form-group"><label class="admin-label">' + p[1] + '</label><input type="text" class="admin-input" value="' + (p[2]||'') + '"></div>'; }).join('');
+            var p = f.split(':'); return '<div class="form-group"><label class="admin-label">' + p[1] + '</label><input type="text" class="admin-input" value="' + (p.slice(2).join(':')) + '"></div>';
+          }).join('') +
+          '</div>' +
+          '<h3 style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.08em;margin:24px 0 12px;font-family:var(--font-display)">Réseaux sociaux</h3>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:700px">' +
+          ['instagram:Instagram', 'facebook:Facebook', 'pinterest:Pinterest', 'tiktok:TikTok'].map(function(f) {
+            var p = f.split(':'); return '<div class="form-group"><label class="admin-label">' + p[1] + '</label><input type="url" class="admin-input" value="' + (s.social[p[0]]||'') + '" placeholder="https://..."></div>';
+          }).join('') + '</div>' +
+          '<button class="btn btn-encre" style="margin-top:16px" onclick="showToast(\'Paramètres généraux sauvegardés (démo)\')">Enregistrer</button>';
+      } else if (idx === 1) {
+        container.innerHTML = '<div style="max-width:600px">' +
+          '<div class="form-group"><label class="admin-label">Produits par page</label><select class="admin-select"><option>12</option><option selected>24</option><option>48</option></select></div>' +
+          '<div class="form-group"><label class="admin-label">Tri par défaut</label><select class="admin-select"><option>Nouveautés</option><option>Prix croissant</option><option>Prix décroissant</option><option>Mieux notés</option></select></div>' +
+          '<div class="form-group"><label class="admin-label">Seuil d\'alerte stock ("Plus que X en stock")</label><input type="number" class="admin-input" value="3" style="max-width:120px"></div>' +
+          '<div class="form-group"><label class="toggle-wrap"><input type="checkbox" class="toggle"><span>Autoriser les commandes sur stock négatif</span></label></div>' +
+          '<div class="form-group"><label class="admin-label">TVA par défaut (%)</label><input type="number" class="admin-input" value="20" style="max-width:120px"></div>' +
+          '<button class="btn btn-encre" style="margin-top:16px" onclick="showToast(\'Paramètres catalogue sauvegardés (démo)\')">Enregistrer</button></div>';
+      } else if (idx === 2) {
+        var providers = [
+          { name:'Stripe', fields:['Clé publique (pk_test_...)','Clé secrète (sk_test_...)'], connected:true },
+          { name:'PayPal', fields:['Client ID'], connected:false },
+          { name:'Virement bancaire', fields:['IBAN','BIC','Titulaire'], connected:true },
+          { name:'Alma (3×)', fields:['Clé API','Montant min (€)','Montant max (€)'], connected:false },
+        ];
+        var html = '<h3 style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;font-family:var(--font-display)">Prestataires de paiement</h3>';
+        providers.forEach(function(p) {
+          html += '<div style="border:2px solid var(--gris2);padding:16px;margin-bottom:12px;background:var(--blanc)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
+            '<strong style="font-size:0.9rem">' + p.name + '</strong>' +
+            '<div style="display:flex;align-items:center;gap:12px">' +
+            '<span style="font-size:0.72rem;color:' + (p.connected?'var(--vert)':'var(--gris3)') + ';font-weight:700">' + (p.connected?'● Connecté':'○ Non connecté') + '</span>' +
+            '<label class="toggle-wrap"><input type="checkbox" class="toggle"' + (p.connected?' checked':'') + '></label></div></div>' +
+            p.fields.map(function(f) { return '<div class="form-group"><label class="admin-label">' + f + '</label><input type="text" class="admin-input" value="' + (f.includes('clé')||f.includes('Clé') ? '••••••••••••••••' : '') + '" placeholder="' + f + '"></div>'; }).join('') +
+            '</div>';
+        });
+        container.innerHTML = html;
+      } else if (idx === 3) {
+        var carriers = [
+          { name:'Colissimo', logo:'📦', base: s.shipping.colissimo, delay:'3-5j', active:true },
+          { name:'Mondial Relay', logo:'📫', base: s.shipping.mondialRelay, delay:'5-7j', active:true },
+          { name:'Chronopost', logo:'⚡', base: s.shipping.chronopost, delay:'24-48h', active:true },
+          { name:'Retrait atelier', logo:'🏪', base:0, delay:'J+1', active:true },
+        ];
+        var html = '<h3 style="font-size:0.85rem;font-family:var(--font-display);text-transform:uppercase;margin-bottom:16px">Transporteurs</h3>';
+        carriers.forEach(function(c) {
+          html += '<div style="border:2px solid var(--gris2);padding:16px;margin-bottom:8px;background:var(--blanc);display:grid;grid-template-columns:1fr 100px 100px auto;gap:12px;align-items:center">' +
+            '<strong style="font-size:0.85rem">' + c.name + '</strong>' +
+            '<input type="number" class="admin-input" value="' + c.base + '" placeholder="€" step="0.5">' +
+            '<span style="font-size:0.78rem;color:var(--gris3)">' + c.delay + '</span>' +
+            '<label class="toggle-wrap"><input type="checkbox" class="toggle"' + (c.active?' checked':'') + '></label>' +
+            '</div>';
+        });
+        html += '<div style="border:2px solid var(--gris2);padding:16px;margin-top:16px;background:var(--blanc)">' +
+          '<h4 style="font-size:0.82rem;font-family:var(--font-display);margin-bottom:12px">Points relais</h4>' +
+          '<div class="form-group"><label class="toggle-wrap"><input type="checkbox" class="toggle" checked><span>Activer les points relais au checkout</span></label></div>' +
+          '<div style="font-size:0.82rem;color:var(--gris3);margin-top:8px">' + relayData.length + ' points configurés (Rochefort / La Rochelle)</div></div>' +
+          '<div style="border:2px solid var(--gris2);padding:16px;margin-top:12px"><h4 style="font-size:0.82rem;font-family:var(--font-display);margin-bottom:12px">Règles</h4>' +
+          '<div class="form-group"><label class="admin-label">Seuil livraison offerte (€)</label><input type="number" class="admin-input" value="' + s.shipping.freeThreshold + '" style="max-width:120px"></div>' +
+          '<button class="btn btn-encre" onclick="showToast(\'Livraison sauvegardée (démo)\')">Enregistrer</button></div>';
+        container.innerHTML = html;
+      } else if (idx === 4) {
+        var templates = ['Confirmation commande','Expédition','Livraison','Relance panier abandonné','Inscription','Réinitialisation mot de passe'];
+        var html = '<h3 style="font-size:0.85rem;font-family:var(--font-display);text-transform:uppercase;margin-bottom:16px">Templates email</h3><div style="display:grid;grid-template-columns:240px 1fr;gap:16px"><div style="border:2px solid var(--gris2)">';
+        templates.forEach(function(t,i) {
+          html += '<div style="padding:10px 14px;border-bottom:1px solid var(--gris1);font-size:0.82rem;cursor:pointer;transition:background 0.12s" onmouseover="this.style.background=\'var(--gris1)\'" onmouseout="this.style.background=\'\'" onclick="showEmailTemplate(\'' + t + '\')">' + t + '</div>';
+        });
+        html += '</div><div id="email-template-editor"><p style="color:var(--gris3);font-size:0.82rem">Sélectionnez un template</p></div></div>';
+        container.innerHTML = html;
+        window.showEmailTemplate = function(name) {
+          var editor = document.getElementById('email-template-editor');
+          if (!editor) return;
+          editor.innerHTML = '<label class="admin-label">Objet</label><input type="text" class="admin-input" value="[Salicorne] ' + name + '" style="margin-bottom:12px"><label class="admin-label">Variables disponibles : <code>{{prenom}}</code> <code>{{numero_commande}}</code> <code>{{total}}</code></label>' +
+            '<div contenteditable="true" style="min-height:200px;border:2px solid var(--gris2);padding:12px;font-size:0.82rem;margin-top:8px;background:white">Bonjour {{prenom}},<br><br>Merci pour votre commande {{numero_commande}}.<br><br>L\'équipe Salicorne</div>' +
+            '<div style="margin-top:12px;border:2px solid var(--gris2);padding:16px;background:white;font-size:0.82rem"><strong>Aperçu :</strong><hr style="margin:8px 0;border-color:var(--gris2)"><div style="padding:12px;background:var(--encre);color:white;font-family:sans-serif;text-align:center;margin-bottom:12px">SALICORNE</div>Bonjour Sophie,<br><br>Merci pour votre commande SAL-001234.<br><br>L\'équipe Salicorne</div>' +
+            '<button class="btn btn-encre" style="margin-top:12px" onclick="showToast(\'Template sauvegardé (démo)\')">Enregistrer</button>';
+        };
+      } else if (idx === 5) {
+        var events = ['Nouvelle commande','Stock critique','Nouvel avis client','Nouveau client','Panier abandonné (>24h)'];
+        var html = '<h3 style="font-size:0.85rem;font-family:var(--font-display);text-transform:uppercase;margin-bottom:16px">Notifications admin</h3>' +
+          '<div style="border:2px solid var(--gris2);background:var(--blanc);margin-bottom:16px">' +
+          events.map(function(ev,i) { return '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:' + (i<events.length-1?'1px solid var(--gris1)':'none') + '"><span style="font-size:0.82rem">' + ev + '</span><label class="toggle-wrap"><input type="checkbox" class="toggle" checked></label></div>'; }).join('') +
+          '</div>' +
+          '<div class="form-group"><label class="admin-label">Email de notification admin</label><input type="email" class="admin-input" value="' + s.email + '" style="max-width:320px"></div>' +
+          '<div class="form-group"><label class="toggle-wrap"><input type="checkbox" class="toggle"><span>SMS (désactivé)</span></label><span class="status status-draft" style="margin-left:8px">Fonctionnalité Pro</span></div>' +
+          '<button class="btn btn-encre" onclick="showToast(\'Notifications sauvegardées (démo)\')">Enregistrer</button>';
+        container.innerHTML = html;
+      } else if (idx === 6) {
+        var integrations = [
+          { name:'Google Analytics 4', field:'ID de mesure (G-XXXXXXXXXX)', connected:false },
+          { name:'Meta Pixel', field:'Pixel ID', connected:false },
+          { name:'Mailchimp', field:'Clé API', connected:true },
+          { name:'Google Shopping', field:'Feed URL', connected:false },
+          { name:'Klaviyo', field:'Clé API publique', connected:false },
+          { name:'Trustpilot', field:'Business Unit ID', connected:false },
+        ];
+        var html = '<h3 style="font-size:0.85rem;font-family:var(--font-display);text-transform:uppercase;margin-bottom:16px">Intégrations</h3>';
+        integrations.forEach(function(intg) {
+          html += '<div style="border:2px solid var(--gris2);padding:16px;margin-bottom:8px;background:var(--blanc);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start">' +
+            '<div><strong style="font-size:0.85rem">' + intg.name + '</strong><div class="form-group" style="margin-top:8px;margin-bottom:0"><label class="admin-label">' + intg.field + '</label><input type="text" class="admin-input" value="' + (intg.connected ? '••••••••••••' : '') + '" placeholder="' + intg.field + '"></div></div>' +
+            '<div style="text-align:right"><span style="font-size:0.72rem;font-weight:700;color:' + (intg.connected?'var(--vert)':'var(--gris3)') + '">' + (intg.connected?'Connecté':'Non configuré') + '</span><br><label class="toggle-wrap" style="margin-top:8px;justify-content:flex-end"><input type="checkbox" class="toggle"' + (intg.connected?' checked':'') + '></label></div></div>';
+        });
+        html += '<button class="btn btn-encre" style="margin-top:8px" onclick="showToast(\'Intégrations sauvegardées (démo)\')">Enregistrer tout</button>';
+        container.innerHTML = html;
+      }
+    }
+
+    document.querySelectorAll('[data-param-tab]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('[data-param-tab]').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderParamTab(parseInt(btn.dataset.paramTab));
+      });
+    });
+    renderParamTab(0);
+  }
+  document.querySelector('[data-section="parametres"]') && document.querySelector('[data-section="parametres"]').addEventListener('click', initParametres);
+})();
 </script>
 </body>
 </html>
