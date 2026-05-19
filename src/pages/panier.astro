@@ -16,7 +16,7 @@ import { relayPoints } from '../data/relayPoints';
 .cart-page h1 { margin-bottom: var(--space-xl); }
 .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: var(--space-2xl); align-items: start; }
 .cart-items { border: var(--border); }
-.cart-item { display: grid; grid-template-columns: 80px 1fr auto; gap: var(--space-md); padding: var(--space-md); border-bottom: var(--border-light); align-items: center; }
+.cart-item { display: grid; grid-template-columns: 80px 1fr auto auto; gap: var(--space-md); padding: var(--space-md); border-bottom: var(--border-light); align-items: center; }
 .cart-item:last-child { border-bottom: none; }
 .cart-item-art { width: 80px; height: 80px; background: var(--gris1); border: var(--border-light); display: flex; align-items: center; justify-content: center; }
 .cart-item-info h3 { font-size: 0.9rem; font-weight: 700; }
@@ -26,7 +26,7 @@ import { relayPoints } from '../data/relayPoints';
 .cart-qty button { width: 28px; height: 28px; border: var(--border-light); background: none; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
 .cart-qty button:hover { border-color: var(--encre); background: var(--gris1); }
 .cart-qty span { font-family: var(--font-display); font-weight: 700; min-width: 20px; text-align: center; }
-.cart-remove { background: none; border: none; color: var(--gris3); cursor: pointer; font-size: 1.2rem; transition: color 0.15s; }
+.cart-remove { background: none; border: none; color: var(--gris3); cursor: pointer; display: flex; align-items: center; padding: 4px; transition: color 0.15s; }
 .cart-remove:hover { color: var(--rouge); }
 /* Summary */
 .cart-summary { border: var(--border); padding: var(--space-xl); box-shadow: var(--shadow-brutalist); }
@@ -126,7 +126,7 @@ import { relayPoints } from '../data/relayPoints';
       priceEl.textContent = fmt(item.price * item.qty);
       var removeBtn = document.createElement('button');
       removeBtn.className = 'cart-remove';
-      removeBtn.textContent = '×';
+      removeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
       removeBtn.addEventListener('click', function() {
         if (window.SaliStore) { window.SaliStore.removeFromCart(item.slug, item.variant); render(); }
       });

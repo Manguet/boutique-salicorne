@@ -68,14 +68,38 @@
 .chat-msg-typing span:nth-child(2) { animation-delay: 0.15s; }
 .chat-msg-typing span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes typing-bounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
-.chat-choices { padding: var(--space-sm) var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); border-top: var(--border-light); }
+.chat-choices { padding: var(--space-sm) var(--space-md) var(--space-md); display: flex; flex-direction: column; gap: 6px; border-top: var(--border-light); }
 .chat-choice-btn {
-  padding: 8px 12px; border: var(--border-light); background: var(--blanc);
-  font-family: var(--font-body); font-size: 0.8rem; cursor: pointer; text-align: left;
-  transition: all 0.12s; color: var(--encre);
+  padding: 9px 12px;
+  border: none;
+  border-left: 3px solid var(--gris2);
+  background: var(--gris1);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  color: var(--encre);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.12s;
 }
-.chat-choice-btn:hover { border-color: var(--encre); background: var(--gris1); }
-.chat-choice-back { color: var(--gris3); font-size: 0.75rem; border-style: dashed; }
+.chat-choice-btn::after { content: '→'; opacity: 0; transition: opacity 0.12s; }
+.chat-choice-btn:hover {
+  border-left-color: var(--rouge);
+  background: var(--blanc);
+  color: var(--rouge);
+}
+.chat-choice-btn:hover::after { opacity: 1; }
+.chat-choice-back {
+  border-left-color: transparent;
+  background: none;
+  color: var(--gris3);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+.chat-choice-back:hover { border-left-color: var(--gris3); color: var(--encre); background: none; }
 .chat-input-wrap { display: flex; border-top: var(--border); }
 .chat-input { flex: 1; padding: 10px var(--space-md); border: none; background: var(--blanc); font-family: var(--font-body); font-size: 0.82rem; outline: none; }
 .chat-send { padding: 10px 14px; background: var(--encre); color: var(--blanc); border: none; cursor: pointer; transition: background 0.15s; }
@@ -258,21 +282,18 @@
   trigger.addEventListener('click', function() {
     var isOpen = popup.style.display !== 'none';
     popup.style.display = isOpen ? 'none' : 'flex';
-    if (!isOpen) {
-      var greeted = window.SaliStore && window.SaliStore.getSessionFlag('chatGreetingSeen');
-      if (!greeted) {
-        if (window.SaliStore) window.SaliStore.setSessionFlag('chatGreetingSeen', true);
-        showTyping(function() { goTo('root'); });
-      }
+    if (!isOpen && messagesEl.children.length === 0) {
+      showTyping(function() { goTo('root'); });
     }
   });
-  if (closeBtn) closeBtn.addEventListener('click', function() { popup.style.display = 'none'; });
+  if (closeBtn) closeBtn.addEventListener('click', function() {
+    popup.style.display = 'none';
+    sessionStorage.setItem('sali_chat_dismissed', '1');
+  });
 
-  // Auto-greet after 3s first visit
+  // Auto-greet after 3s, seulement si jamais fermé dans cette session
   setTimeout(function() {
-    var seen = window.SaliStore && window.SaliStore.getSessionFlag('chatGreetingSeen');
-    if (!seen && popup.style.display === 'none') {
-      if (window.SaliStore) window.SaliStore.setSessionFlag('chatGreetingSeen', true);
+    if (popup.style.display === 'none' && messagesEl.children.length === 0 && !sessionStorage.getItem('sali_chat_dismissed')) {
       popup.style.display = 'flex';
       showTyping(function() { goTo('root'); });
     }

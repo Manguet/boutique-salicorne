@@ -75,9 +75,12 @@ import Layout from '../components/layout/Layout.astro';
 .payment-methods { display:flex;gap:var(--space-md);margin-bottom:var(--space-xl); }
 .payment-method { flex:1;padding:var(--space-md);border:var(--border-light);cursor:pointer;font-size:0.82rem;display:flex;align-items:center;gap:8px;transition:border-color 0.15s; }
 .payment-method.active { border:var(--border);background:var(--gris1); }
+@media (max-width:768px) { .checkout-layout { grid-template-columns:1fr; } }
+</style>
+
+<style is:global>
 .checkout-summary { border:var(--border);padding:var(--space-xl);background:var(--gris1); }
 .checkout-summary h2 { font-size:0.9rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:var(--space-lg); }
-@media (max-width:768px) { .checkout-layout { grid-template-columns:1fr; } }
 </style>
 
 <script is:inline>
