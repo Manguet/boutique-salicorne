@@ -81,13 +81,17 @@ const { title = 'Boutique Salicorne', description = 'Créations artisanales · R
       getCartCount: function() { return this.getCart().reduce(function(s,i) { return s + i.qty; }, 0); },
       addOrder: function(order) { var orders = get(ORDERS_KEY, []); orders.unshift(order); set(ORDERS_KEY, orders); },
       getOrders: function() { return get(ORDERS_KEY, []); },
-      toggleFavorite: function(slug) {
+      toggleFavorite: function(slug, productData) {
         var favs = get(FAV_KEY, []);
-        var idx = favs.indexOf(slug);
-        if (idx >= 0) favs.splice(idx, 1); else favs.push(slug);
+        var idx = favs.findIndex(function(f) { return (typeof f === 'string' ? f : f.slug) === slug; });
+        if (idx >= 0) { favs.splice(idx, 1); }
+        else { favs.push(productData ? { slug: slug, name: productData.name, price: productData.price, categoryId: productData.categoryId || '' } : slug); }
         set(FAV_KEY, favs);
+        document.dispatchEvent(new CustomEvent('sali:fav-updated'));
       },
-      isFavorite: function(slug) { return get(FAV_KEY, []).includes(slug); },
+      isFavorite: function(slug) {
+        return get(FAV_KEY, []).some(function(f) { return (typeof f === 'string' ? f : f.slug) === slug; });
+      },
       addReview: function(review) { var reviews = get(REVIEWS_KEY, []); reviews.push(review); set(REVIEWS_KEY, reviews); },
       getReviews: function(slug) { return get(REVIEWS_KEY, []).filter(function(r) { return r.productSlug === slug; }); },
       getAdminOverrides: function() { return get(ADMIN_KEY, {}); },

@@ -7,14 +7,18 @@
       <a href="/atelier">Atelier</a>
       <a href="/blog">Journal</a>
     </nav>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
     <a href="/" class="nav-logo">SALICORNE</a>
     <div class="nav-right">
-      <a href="/contact" class="nav-icon" aria-label="Contact" data-tooltip="Contact">
+      <a href="/contact" class="nav-icon nav-icon-desktop" aria-label="Contact" data-tooltip="Contact">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </a>
-      <button class="nav-icon" id="nav-fav-btn" aria-label="Favoris" data-tooltip="Favoris">
+      <a href="/favoris" class="nav-icon" id="nav-fav-btn" aria-label="Favoris" data-tooltip="Favoris">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      </button>
+        <span class="fav-badge" id="fav-badge" style="display:none">0</span>
+      </a>
       <div class="nav-cart-wrap" id="nav-cart-wrap">
         <button class="nav-icon nav-cart-btn" id="nav-cart-btn" aria-label="Panier" data-tooltip="Panier">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -45,6 +49,26 @@
     </div>
   </div>
 </header>
+
+<!-- Menu mobile overlay -->
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <nav class="mobile-menu-nav">
+    <a href="/catalogue">Catalogue</a>
+    <a href="/atelier">Atelier</a>
+    <a href="/blog">Journal</a>
+    <a href="/contact">Contact</a>
+    <a href="/favoris">Favoris</a>
+  </nav>
+  <div class="mobile-menu-cats">
+    <a href="/catalogue?cat=bijoux">Bijoux</a>
+    <a href="/catalogue?cat=vetements">Vêtements</a>
+    <a href="/catalogue?cat=ceramiques">Céramiques</a>
+    <a href="/catalogue?cat=accessoires">Accessoires</a>
+    <a href="/catalogue?cat=maison">Maison</a>
+    <a href="/catalogue?cat=papeterie">Papeterie</a>
+    <a href="/catalogue?cat=soins">Soins</a>
+  </div>
+</div>
 
 <style>
 .nav-header { position: sticky; top: 0; z-index: 100; background: var(--fond); }
@@ -107,10 +131,47 @@
 }
 .nav-cats-inner a:hover { background: var(--encre); color: var(--blanc); }
 .nav-cats-inner a:last-child { border-right: none; }
+.fav-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--rouge); color: var(--blanc);
+  font-size: 0.65rem; font-weight: 700; font-family: var(--font-display);
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 4px;
+}
+.nav-hamburger span { display: block; width: 22px; height: 2px; background: var(--encre); transition: all 0.2s; }
+.nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+.nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mobile-menu {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--fond); z-index: 99; padding-top: 80px;
+  flex-direction: column; overflow-y: auto;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu-nav { display: flex; flex-direction: column; border-bottom: var(--border); }
+.mobile-menu-nav a {
+  padding: 18px var(--space-xl); font-family: var(--font-display); font-weight: 700;
+  font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.06em;
+  border-bottom: var(--border-light); transition: color 0.15s;
+}
+.mobile-menu-nav a:hover { color: var(--rouge); }
+.mobile-menu-cats { display: flex; flex-direction: column; padding: var(--space-lg) 0; }
+.mobile-menu-cats a {
+  padding: 12px var(--space-xl); font-family: var(--font-display); font-size: 0.8rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gris3);
+  border-bottom: var(--border-light); transition: color 0.15s;
+}
+.mobile-menu-cats a:hover { color: var(--encre); }
 @media (max-width: 768px) {
   .nav-left { display: none; }
+  .nav-icon-desktop { display: none; }
   .nav-main { grid-template-columns: auto 1fr auto; }
-  .nav-logo { justify-self: start; }
+  .nav-logo { justify-self: center; }
+  .nav-hamburger { display: flex; }
 }
 </style>
 
@@ -215,4 +276,33 @@ document.addEventListener('click', function(e) {
 });
 document.addEventListener('sali:cart-updated', function() { updateCartBadge(); if (miniCart && miniCart.style.display !== 'none') renderMiniCart(); });
 updateCartBadge();
+
+// Favoris badge
+function updateFavBadge() {
+  var favs = JSON.parse(localStorage.getItem('sali_favorites') || '[]');
+  var badge = document.getElementById('fav-badge');
+  if (badge) { badge.textContent = favs.length; badge.style.display = favs.length > 0 ? 'flex' : 'none'; }
+}
+document.addEventListener('sali:fav-updated', updateFavBadge);
+updateFavBadge();
+
+// Hamburger menu mobile
+var hamburger = document.getElementById('nav-hamburger');
+var mobileMenu = document.getElementById('mobile-menu');
+if (hamburger && mobileMenu) {
+  hamburger.addEventListener('click', function() {
+    var isOpen = mobileMenu.classList.contains('open');
+    mobileMenu.classList.toggle('open', !isOpen);
+    hamburger.classList.toggle('open', !isOpen);
+    mobileMenu.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+    document.body.style.overflow = isOpen ? '' : 'hidden';
+  });
+  mobileMenu.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      mobileMenu.classList.remove('open');
+      hamburger.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+}
 </script>
