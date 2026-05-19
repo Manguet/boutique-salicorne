@@ -1,5 +1,6 @@
 ---
 import { getFeaturedProducts } from '../../data/products';
+import ImgPlaceholder from '../ui/ImgPlaceholder.astro';
 const featured = getFeaturedProducts(6);
 ---
 <section class="featured">
@@ -12,7 +13,7 @@ const featured = getFeaturedProducts(6);
       {featured.map(p => (
         <a href={`/produits/${p.slug}`} class="product-card">
           <div class="product-card-img">
-            <div class={`art-${p.artType}`}></div>
+            <ImgPlaceholder size={48} />
             {p.isNew && <span class="badge badge-rouge">Nouveau</span>}
             {p.isExclusive && <span class="badge badge-encre">Exclusif</span>}
             {p.stock === 0 && <span class="badge" style="background:var(--gris2)">Rupture</span>}
@@ -45,32 +46,6 @@ const featured = getFeaturedProducts(6);
 .product-card-name { font-size: 0.95rem; font-weight: 700; margin: 4px 0; }
 .product-card-price strong { font-family: var(--font-display); color: var(--rouge); font-size: 1rem; }
 .product-card-price s { color: var(--gris3); font-size: 0.8rem; margin-left: 6px; }
-/* CSS Art generiques par type */
-[class^="art-"] { width: 60px; height: 80px; background: var(--gris2); }
-.art-ring { width:70px;height:70px;border-radius:50%;border:10px solid #D4860B;box-shadow:0 0 0 2px var(--encre); }
-.art-necklace { width:4px;height:80px;background:linear-gradient(#D4860B,#8B6914);border-radius:2px;box-shadow:0 0 0 2px var(--encre); }
-.art-earrings { width:8px;height:60px;background:#D4860B;border-radius:4px;box-shadow:4px 0 0 var(--encre); }
-.art-bracelet { width:70px;height:20px;border:4px solid #8B4513;border-radius:10px;box-shadow:2px 2px 0 var(--encre); }
-.art-dress { width:60px;height:90px;background:linear-gradient(160deg,#D4C5A9,#B8A88A);clip-path:polygon(30% 0%,70% 0%,90% 15%,100% 100%,0% 100%,10% 15%);border:2px solid var(--encre); }
-.art-blouse { width:70px;height:70px;background:linear-gradient(160deg,#F5F0E8,#E8E0D0);clip-path:polygon(20% 0%,80% 0%,100% 30%,100% 100%,0% 100%,0% 30%);border:2px solid var(--encre); }
-.art-trousers { width:60px;height:90px;background:linear-gradient(180deg,#1A1A1A,#2A2A2A);clip-path:polygon(15% 0%,85% 0%,85% 50%,60% 50%,60% 100%,40% 100%,40% 50%,15% 50%);border:2px solid var(--encre); }
-.art-jacket { width:70px;height:80px;background:linear-gradient(160deg,#1A1A1A,#2A2822);clip-path:polygon(15% 0%,85% 0%,95% 20%,95% 100%,5% 100%,5% 20%);border:2px solid var(--encre); }
-.art-vase { width:50px;height:80px;background:linear-gradient(180deg,#8B6914,#5A4410);border:2px solid var(--encre);border-radius:0 0 40% 40%;clip-path:polygon(20% 0%,80% 0%,95% 8%,100% 100%,0% 100%,5% 8%); }
-.art-bowl { width:80px;height:40px;background:radial-gradient(ellipse at 50% 0%,#5A4410,#2A1A04);border:2px solid var(--encre);border-radius:0 0 50% 50%; }
-.art-cup { width:55px;height:55px;background:linear-gradient(160deg,#F5F0E8,#E8E0D0);border:2px solid var(--encre);border-radius:4px 4px 8px 8px; }
-.art-plate { width:80px;height:80px;background:radial-gradient(circle,#F5F0E8,#D4C5A9);border:2px solid var(--encre);border-radius:50%; }
-.art-bag { width:65px;height:70px;background:linear-gradient(160deg,#D4C5A9,#8B6914);border:2px solid var(--encre);border-radius:4px; }
-.art-belt { width:90px;height:14px;background:linear-gradient(90deg,#D4C5A9,#8B6914);border:2px solid var(--encre);border-radius:7px; }
-.art-hat { width:80px;height:40px;background:linear-gradient(160deg,#E8D998,#C4A832);border:2px solid var(--encre);border-radius:0 0 50% 50%; }
-.art-scarf { width:20px;height:90px;background:linear-gradient(180deg,#D4C5A9,#B8A88A);border:2px solid var(--encre);border-radius:4px; }
-.art-cushion { width:70px;height:70px;background:linear-gradient(160deg,#F5F0E8,#D4C5A9);border:2px solid var(--encre);border-radius:8px; }
-.art-plaid { width:80px;height:60px;background:repeating-linear-gradient(45deg,#D4C5A9,#D4C5A9 4px,#B8A88A 4px,#B8A88A 8px);border:2px solid var(--encre); }
-.art-candle { width:30px;height:70px;background:linear-gradient(180deg,#E8D998,#C4A832);border:2px solid var(--encre); }
-.art-notebook { width:55px;height:75px;background:linear-gradient(160deg,#8B4513,#5A2D0C);border:2px solid var(--encre);border-radius:2px 8px 8px 2px; }
-.art-illustration { width:70px;height:90px;background:linear-gradient(160deg,#E8F4F8,#B0D4E4);border:2px solid var(--encre); }
-.art-cards { width:80px;height:55px;background:#F5F0E8;border:2px solid var(--encre);border-radius:4px; }
-.art-soap { width:60px;height:35px;background:linear-gradient(160deg,#C8D4BC,#8FAB7E);border:2px solid var(--encre);border-radius:6px; }
-.art-cream { width:40px;height:70px;background:linear-gradient(180deg,#F5F0E8,#E0D4C4);border:2px solid var(--encre);border-radius:4px 4px 8px 8px; }
 @media (max-width: 768px) {
   .products-grid { grid-template-columns: repeat(2, 1fr); }
   .featured-header { flex-direction: column; align-items: flex-start; gap: var(--space-md); }

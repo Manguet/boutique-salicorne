@@ -42,7 +42,7 @@ import { defaultSettings } from '../data/settings';
     .admin-topbar{background:var(--blanc);border-bottom:2px solid var(--gris2);height:var(--header);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:50}
     .admin-breadcrumb{font-size:0.82rem;color:var(--gris3);flex:1}
     .admin-breadcrumb strong{color:var(--encre)}
-    .admin-content{padding:24px;max-width:1200px}
+    .admin-content{padding:24px}
     /* KPI Cards */
     .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
     .kpi-card{background:var(--blanc);border:2px solid var(--gris2);padding:20px;transition:box-shadow 0.15s}
@@ -54,6 +54,7 @@ import { defaultSettings } from '../data/settings';
     /* Charts */
     .chart-section{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
     .chart-card{background:var(--blanc);border:2px solid var(--gris2);padding:20px}
+    .chart-card canvas{display:block;width:100% !important;}
     .chart-card h3{font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;font-family:var(--font-display)}
     /* Tables */
     .admin-table-wrap{background:var(--blanc);border:2px solid var(--gris2);margin-bottom:24px;overflow-x:auto}
@@ -316,7 +317,7 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     var data = [];
     for (var i=0;i<30;i++) data.push(50 + Math.random()*200 + (i%7===6?-50:0));
     var maxV = Math.max.apply(null, data);
-    var w = canvas.offsetWidth || 400; var h = 200;
+    var w = canvas.parentElement ? canvas.parentElement.clientWidth - 40 : 400; var h = 200;
     canvas.width = w; canvas.height = h;
     ctx.clearRect(0,0,w,h);
     ctx.strokeStyle = '#E63B1E'; ctx.lineWidth = 2;
@@ -574,7 +575,7 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     attr.values.forEach(function(v) {
       detail.innerHTML += '<span style="padding:6px 12px;border:2px solid var(--encre);font-size:0.78rem;font-family:var(--font-display);font-weight:700">' + v + '</span>';
     });
-    detail.innerHTML += '</div><input type="text" class="admin-input" placeholder="Nouvelle valeur..." style="max-width:200px;display:inline-block;margin-right:8px"><button class="btn btn-encre" onclick="showToast(\'Valeur ajoutée (démo)\')">Ajouter</button>';
+    detail.innerHTML += '</div><div style="display:flex;gap:8px;margin-top:16px"><input type="text" class="admin-input" placeholder="Nouvelle valeur..." style="max-width:240px"><button class="btn btn-encre" onclick="showToast(\'Valeur ajoutée (démo)\')">Ajouter</button></div>';
   };
 
   // ---- Tab 2: Attributs ----
@@ -584,6 +585,7 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
     attrData.forEach(function(a) {
       html += '<div style="padding:12px 16px;border-bottom:1px solid var(--gris1);cursor:pointer;font-size:0.82rem;display:flex;justify-content:space-between" onclick="showAttr(\'' + a.id + '\')">' + a.name + '<span style="font-size:0.7rem;color:var(--gris3)">' + a.type + '</span></div>';
     });
+    html += '<div style="padding:12px 16px"><button class="btn btn-encre" style="width:100%;justify-content:center;font-size:0.72rem" onclick="showToast(\'Nouvel attribut (démo)\')">+ Nouvel attribut</button></div>';
     html += '</div><div id="attr-detail" style="border:2px solid var(--gris2);background:var(--blanc);padding:16px"><p style="color:var(--gris3);font-size:0.82rem">Sélectionner un attribut</p></div></div>';
     container.innerHTML = html;
   }
@@ -656,14 +658,52 @@ document.querySelectorAll('.nav-item').forEach(function(item) {
   // ---- Tab 6: Avis ----
   function renderReviews(container) {
     var hardcodedReviews = [
-      { product:'Bol Tenmoku', author:'Marie L.', rating:5, excerpt:'Magnifique bol, très bien emballé.', date:'2026-05-01', status:'approved' },
-      { product:'Robe Lin Naturel', author:'Camille R.', rating:4, excerpt:'Très belle robe, tombé parfait.', date:'2026-04-28', status:'approved' },
-      { product:'Bague Résine Ambre', author:'Julien M.', rating:5, excerpt:'Superbe qualité, cadeau parfait.', date:'2026-04-20', status:'pending' },
-      { product:'Vase Grès Sigillé', author:'Sophie T.', rating:3, excerpt:'Joli mais livraison longue.', date:'2026-04-15', status:'pending' },
+      { product:'Bol Tenmoku', author:'Marie L.', rating:5, excerpt:'Magnifique bol, très bien emballé.', body:'Magnifique bol, très bien emballé. La qualité est au rendez-vous, exactement comme sur les photos. Je recommande vivement cet atelier.', date:'2026-05-01', status:'approved' },
+      { product:'Robe Lin Naturel', author:'Camille R.', rating:4, excerpt:'Très belle robe, tombé parfait.', body:'Très belle robe, tombé parfait. La matière est douce et agréable à porter. Je retire une étoile car la livraison a pris un peu plus de temps que prévu.', date:'2026-04-28', status:'approved' },
+      { product:'Bague Résine Ambre', author:'Julien M.', rating:5, excerpt:'Superbe qualité, cadeau parfait.', body:'Superbe qualité, cadeau parfait pour l\'anniversaire de ma femme. La pièce est unique et l\'emballage était très soigné. Merci à l\'atelier Salicorne !', date:'2026-04-20', status:'pending' },
+      { product:'Vase Grès Sigillé', author:'Sophie T.', rating:3, excerpt:'Joli mais livraison longue.', body:'Le vase est très beau et correspond bien à la description. Cependant la livraison a pris 10 jours au lieu de 5. Le service client a bien répondu à mes questions.', date:'2026-04-15', status:'pending' },
     ];
+    window._reviews = hardcodedReviews;
+    window.openReviewPanel = function(idx) {
+      var r = hardcodedReviews[idx];
+      if (!r) return;
+      var panel = document.getElementById('slide-panel');
+      if (!panel) { panel = document.createElement('div'); panel.id = 'slide-panel'; panel.className = 'slide-panel'; panel.innerHTML = '<div class="slide-panel-header"><h3></h3><button onclick="closePanel()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">×</button></div><div class="slide-panel-body"></div>'; document.body.appendChild(panel); }
+      panel.className = 'slide-panel';
+      panel.querySelector('.slide-panel-header h3').textContent = 'Avis — ' + r.product;
+      var body = panel.querySelector('.slide-panel-body');
+      body.innerHTML = '';
+      var stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">' +
+          '<span class="status status-' + (r.status==='approved'?'published':'pending') + '">' + (r.status==='approved'?'Approuvé':'En attente') + '</span>' +
+          '<span style="font-size:0.78rem;color:var(--gris3)">' + r.date + '</span>' +
+        '</div>' +
+        '<div style="margin-bottom:20px">' +
+          '<div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gris3);font-family:var(--font-display);margin-bottom:4px">Produit</div>' +
+          '<div style="font-weight:700">' + r.product + '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:20px">' +
+          '<div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gris3);font-family:var(--font-display);margin-bottom:4px">Auteur</div>' +
+          '<div>' + r.author + '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:20px">' +
+          '<div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gris3);font-family:var(--font-display);margin-bottom:8px">Note</div>' +
+          '<div style="font-size:1.4rem;color:#C4A832;letter-spacing:2px">' + stars + '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:24px">' +
+          '<div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gris3);font-family:var(--font-display);margin-bottom:8px">Commentaire</div>' +
+          '<div style="font-size:0.875rem;line-height:1.6;padding:16px;background:var(--gris1);border-left:3px solid var(--gris2)">' + r.body + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn btn-encre" style="flex:1;justify-content:center" onclick="showToast(\'Avis approuvé (démo)\')">✓ Approuver</button>' +
+          '<button class="btn" style="background:#dc3545;color:white;flex:1;justify-content:center" onclick="showToast(\'Avis rejeté (démo)\')">✕ Rejeter</button>' +
+        '</div>';
+      setTimeout(function() { panel.classList.add('open'); }, 10);
+    };
     var html = '<h2 style="font-size:1rem;margin-bottom:16px">Avis clients</h2><div class="admin-table-wrap"><table><thead><tr><th>Produit</th><th>Auteur</th><th>Note</th><th>Extrait</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
-    hardcodedReviews.forEach(function(r) {
-      html += '<tr><td style="font-size:0.82rem">' + r.product + '</td><td style="font-size:0.82rem">' + r.author + '</td><td style="color:#C4A832">' + '★'.repeat(r.rating) + '</td><td style="font-size:0.78rem;max-width:200px">' + r.excerpt + '</td><td style="font-size:0.78rem">' + r.date + '</td><td><span class="status status-' + (r.status==='approved'?'published':'pending') + '">' + r.status + '</span></td><td style="display:flex;gap:4px"><button class="btn-outline-sm" onclick="showToast(\'Avis approuvé\')">✓</button><button class="btn-outline-sm btn-danger" onclick="showToast(\'Avis rejeté\')">×</button></td></tr>';
+    hardcodedReviews.forEach(function(r, idx) {
+      html += '<tr><td style="font-size:0.82rem">' + r.product + '</td><td style="font-size:0.82rem">' + r.author + '</td><td style="color:#C4A832">' + '★'.repeat(r.rating) + '</td><td style="font-size:0.78rem;max-width:200px">' + r.excerpt + '</td><td style="font-size:0.78rem">' + r.date + '</td><td><span class="status status-' + (r.status==='approved'?'published':'pending') + '">' + (r.status==='approved'?'Approuvé':'En attente') + '</span></td><td style="display:flex;gap:4px"><button class="btn-outline-sm" onclick="openReviewPanel(' + idx + ')">Voir</button><button class="btn-outline-sm" onclick="showToast(\'Avis approuvé\')">✓</button><button class="btn-outline-sm btn-danger" onclick="showToast(\'Avis rejeté\')">✕</button></td></tr>';
     });
     html += '</tbody></table></div>';
     container.innerHTML = html;

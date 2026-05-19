@@ -1,5 +1,6 @@
 ---
 import { getRecentArticles } from '../../data/blog';
+import ImgPlaceholder from '../ui/ImgPlaceholder.astro';
 const articles = getRecentArticles(3);
 ---
 <section class="blog-preview">
@@ -12,7 +13,7 @@ const articles = getRecentArticles(3);
       {articles.map(a => (
         <a href={`/blog/${a.slug}`} class="blog-card">
           <div class="blog-card-img">
-            <div class={`art-${a.artType}`}></div>
+            <ImgPlaceholder size={40} />
           </div>
           <div class="blog-card-info">
             <span class="blog-card-cat">{a.category}</span>
@@ -28,6 +29,7 @@ const articles = getRecentArticles(3);
 
 <style>
 .blog-preview { padding: var(--space-2xl) 0; }
+.featured-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); }
 .blog-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--gris2); border: var(--border); }
 .blog-card { background: var(--fond); display: flex; flex-direction: column; transition: background 0.15s; }
 .blog-card:hover { background: var(--gris1); }
@@ -37,11 +39,5 @@ const articles = getRecentArticles(3);
 .blog-card-title { font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
 .blog-card-excerpt { font-size: 0.8rem; color: var(--gris3); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .blog-card-meta { font-size: 0.72rem; color: var(--gris3); margin-top: auto; }
-/* CSS art for blog */
-.art-workshop { width:80px;height:60px;background:linear-gradient(160deg,#C4A832,#8B6914);border:2px solid var(--encre); }
-.art-jewelry { width:60px;height:60px;border-radius:50%;border:8px solid #D4860B;box-shadow:0 0 0 2px var(--encre); }
-.art-fabric { width:80px;height:60px;background:repeating-linear-gradient(0deg,#D4C5A9,#D4C5A9 4px,#B8A88A 4px,#B8A88A 8px);border:2px solid var(--encre); }
-.art-pottery { width:60px;height:80px;background:radial-gradient(ellipse at 50% 40%,#8B6914,#4A2504);border:2px solid var(--encre);border-radius:4px 4px 40% 40%; }
-.art-soap { width:60px;height:35px;background:linear-gradient(160deg,#C8D4BC,#8FAB7E);border:2px solid var(--encre);border-radius:6px; }
 @media (max-width: 768px) { .blog-preview-grid { grid-template-columns: 1fr; } }
 </style>

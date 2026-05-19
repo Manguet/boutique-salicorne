@@ -1,5 +1,6 @@
 ---
 import Layout from '../components/layout/Layout.astro';
+import ImgPlaceholder from '../components/ui/ImgPlaceholder.astro';
 ---
 <Layout title="Notre atelier" description="L'atelier Salicorne à Rochefort — histoire, valeurs et savoir-faire artisanal.">
   <!-- Hero -->
@@ -20,7 +21,7 @@ import Layout from '../components/layout/Layout.astro';
         <a href="/contact" class="btn btn-outline" style="margin-top:24px;display:inline-flex">Nous contacter →</a>
       </div>
       <div class="atelier-window">
-        <div class="art-atelier-window"></div>
+        <ImgPlaceholder size={64} />
       </div>
     </div>
   </section>
@@ -30,36 +31,30 @@ import Layout from '../components/layout/Layout.astro';
       <h2>Nos engagements</h2>
       <div class="valeurs-grid">
         <div class="valeur-card">
-          <div class="valeur-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </div>
+          <span class="valeur-num">01</span>
           <h3>Fait main</h3>
           <p>Chaque pièce est fabriquée manuellement dans notre atelier. Pas de production à la chaîne, pas de sous-traitance.</p>
         </div>
         <div class="valeur-card">
-          <div class="valeur-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
+          <span class="valeur-num">02</span>
           <h3>Local</h3>
           <p>Matières premières sourcées à moins de 500 km. Lin de Vendée, laine des Pyrénées, cuir du Portugal.</p>
         </div>
         <div class="valeur-card">
-          <div class="valeur-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V12M12 12C12 12 7 9.5 3 11V3c4-1.5 9 1 9 1s5-2.5 9-1v8c-4-1.5-9 1-9 1z"/></svg>
-          </div>
+          <span class="valeur-num">03</span>
           <h3>Durable</h3>
           <p>Matières naturelles, teintures végétales, emballages recyclés. Une chaîne de production qui respecte l'environnement.</p>
         </div>
       </div>
     </div>
   </section>
-  <!-- Galerie CSS -->
+  <!-- Galerie -->
   <section class="atelier-galerie">
     <div class="atelier-galerie-grid">
-      <div class="galerie-item"><div class="art-galerie-1"></div></div>
-      <div class="galerie-item"><div class="art-galerie-2"></div></div>
-      <div class="galerie-item"><div class="art-galerie-3"></div></div>
-      <div class="galerie-item"><div class="art-galerie-4"></div></div>
+      <div class="galerie-item"><ImgPlaceholder size={56} /></div>
+      <div class="galerie-item"><ImgPlaceholder size={56} /></div>
+      <div class="galerie-item"><ImgPlaceholder size={56} /></div>
+      <div class="galerie-item"><ImgPlaceholder size={56} /></div>
     </div>
   </section>
 </Layout>
@@ -71,25 +66,39 @@ import Layout from '../components/layout/Layout.astro';
 .atelier-sub { font-size:1.05rem;max-width:560px;margin-top:var(--space-md);color:var(--encre2); }
 .atelier-histoire { padding: var(--space-2xl) 0; border-bottom: var(--border); }
 .atelier-histoire-inner { display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2xl);align-items:center; }
+.atelier-text h2 { margin-bottom:var(--space-lg); }
 .atelier-text p { margin-bottom:var(--space-md);font-size:0.95rem; }
 .atelier-window { display:flex;align-items:center;justify-content:center;min-height:320px;background:var(--gris1);border:var(--border); }
-.art-atelier-window { width:160px;height:200px;background:linear-gradient(160deg,#C4A832 0%,#8B6914 100%);border:var(--border);position:relative; }
-.art-atelier-window::before { content:'';position:absolute;inset:20px;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.1),rgba(255,255,255,0.1) 4px,transparent 4px,transparent 8px); }
 .atelier-valeurs { padding: var(--space-2xl) 0; border-bottom: var(--border); }
 .atelier-valeurs h2 { margin-bottom: var(--space-xl); }
 .valeurs-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-xl); }
-.valeur-card { padding:var(--space-xl);border:var(--border);box-shadow:var(--shadow-brutalist);background:var(--blanc); }
-.valeur-icon { width:56px;height:56px;border:var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-lg);color:var(--rouge); }
-.valeur-card h3 { font-size:1.1rem;margin-bottom:var(--space-sm); }
-.valeur-card p { font-size:0.875rem; }
+.valeur-card {
+  position: relative;
+  padding: var(--space-xl);
+  background: var(--blanc);
+  border-top: 3px solid var(--rouge);
+  border: var(--border);
+  border-top: 3px solid var(--rouge);
+  overflow: hidden;
+}
+.valeur-num {
+  position: absolute;
+  top: -8px;
+  right: var(--space-md);
+  font-family: var(--font-display);
+  font-size: 6rem;
+  font-weight: 800;
+  color: var(--gris1);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.valeur-card h3 { font-size:1.1rem;margin-bottom:var(--space-sm);position:relative; }
+.valeur-card p { font-size:0.875rem;color:var(--encre2);position:relative; }
 .atelier-galerie { border-bottom:var(--border); }
 .atelier-galerie-grid { display:grid;grid-template-columns:repeat(4,1fr); }
 .galerie-item { aspect-ratio:1;background:var(--gris1);border-right:var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden; }
 .galerie-item:last-child { border-right:none; }
-.art-galerie-1 { width:100%;height:100%;background:linear-gradient(160deg,#C4A832 0%,#8B6914 100%); }
-.art-galerie-2 { width:100%;height:100%;background:linear-gradient(160deg,#5A4410 0%,#2A1A04 100%); }
-.art-galerie-3 { width:100%;height:100%;background:linear-gradient(160deg,#D4C5A9 0%,#8FAB7E 100%); }
-.art-galerie-4 { width:100%;height:100%;background:linear-gradient(160deg,#E8D998 0%,#C4A832 100%); }
 @media (max-width:768px) {
   .atelier-histoire-inner { grid-template-columns:1fr; }
   .valeurs-grid { grid-template-columns:1fr; }

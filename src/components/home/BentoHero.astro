@@ -1,4 +1,5 @@
 ---
+import ImgPlaceholder from '../ui/ImgPlaceholder.astro';
 ---
 <section class="bento-hero">
   <!-- Cellule texte : col 1, spans 2 lignes -->
@@ -18,13 +19,13 @@
   </div>
 
   <!-- Cellule bijou : col 2, ligne 1 -->
-  <div class="bento-cell bento-product">
-    <div class="art-ring"></div>
+  <a href="/produits/bague-resine-ambre" class="bento-cell bento-product">
+    <ImgPlaceholder size={40} />
     <div class="bento-product-label">
       <span>Bague Résine Ambre</span>
       <strong>45 €</strong>
     </div>
-  </div>
+  </a>
 
   <!-- Cellule stats rouge : col 3, ligne 1 -->
   <div class="bento-cell bento-rouge">
@@ -34,29 +35,29 @@
   </div>
 
   <!-- Cellule vêtement : col 2, ligne 2 -->
-  <div class="bento-cell bento-product">
-    <div class="art-dress"></div>
+  <a href="/produits/robe-lin-naturel" class="bento-cell bento-product">
+    <ImgPlaceholder size={40} />
     <div class="bento-product-label">
       <span>Robe Lin Naturel</span>
       <strong>145 €</strong>
     </div>
-  </div>
+  </a>
 
   <!-- Cellule vase : col 3, ligne 2 -->
-  <div class="bento-cell bento-product">
-    <div class="art-vase"></div>
+  <a href="/produits/vase-gres-sigille" class="bento-cell bento-product">
+    <ImgPlaceholder size={40} />
     <div class="bento-product-label">
       <span>Vase Grès Sigillé</span>
       <strong>78 €</strong>
     </div>
-  </div>
+  </a>
 </section>
 
 <style>
 .bento-hero {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  grid-template-rows: 320px 200px;
+  grid-template-rows: 380px 240px;
   border-bottom: var(--border);
 }
 .bento-cell { border-right: var(--border); border-bottom: var(--border); overflow: hidden; position: relative; }
@@ -64,7 +65,7 @@
 .bento-text {
   grid-row: 1 / 3; padding: var(--space-2xl) var(--space-xl);
   display: flex; flex-direction: column; justify-content: center; gap: var(--space-md);
-  background: var(--blanc);
+  background: var(--blanc); overflow: visible;
 }
 .bento-eyebrow { font-family: var(--font-display); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gris3); }
 .bento-headline { font-size: clamp(4rem, 7vw, 6rem); line-height: 0.95; color: var(--encre); }

@@ -1,11 +1,12 @@
 ---
 import type { Product } from '../../data/products';
+import ImgPlaceholder from '../ui/ImgPlaceholder.astro';
 interface Props { product: Product; }
 const { product: p } = Astro.props;
 ---
 <a href={`/produits/${p.slug}`} class="pcard" data-category={p.categoryId} data-price={p.price} data-rating={p.rating} data-stock={p.stock}>
   <div class="pcard-img">
-    <div class={`art-${p.artType}`}></div>
+    <ImgPlaceholder size={48} />
     {p.isNew && <span class="badge badge-rouge" style="position:absolute;top:8px;left:8px">Nouveau</span>}
     {p.isExclusive && <span class="badge badge-encre" style="position:absolute;top:8px;left:8px">Exclusif</span>}
     {p.stock === 0 && <span class="badge" style="position:absolute;top:8px;left:8px;background:var(--gris2)">Rupture</span>}
